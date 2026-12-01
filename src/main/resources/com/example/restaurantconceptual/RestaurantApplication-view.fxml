@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<fx:root maxHeight="-Infinity" minHeight="-Infinity" prefHeight="600.0" prefWidth="700.0" tabClosingPolicy="UNAVAILABLE" type="TabPane" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/26" fx:controller="com.example.restaurantconceptual.RestaurantController">
+<TabPane maxHeight="-Infinity" minHeight="-Infinity" prefHeight="600.0" prefWidth="700.0" tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.restaurantconceptual.RestaurantController">
   <tabs>
     <Tab text="Ordenes">
       <content>
@@ -240,4 +240,4 @@
         </content>
       </Tab>
   </tabs>
-</fx:root>
+</TabPane>

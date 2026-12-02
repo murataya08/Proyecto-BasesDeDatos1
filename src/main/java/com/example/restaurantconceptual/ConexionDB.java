@@ -26,23 +26,4 @@ public class ConexionDB {
             return null;
         }
     }
-
-    public void cerrarConexion(Connection conn) {
-        if (conn != null) {
-            try {
-                conn.close();
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
-
-    public boolean probarConexion() {
-        Connection conn = abrirConexion();
-        if (conn != null) {
-            cerrarConexion(conn);
-            return true;
-        }
-        return false;
-    }
 }

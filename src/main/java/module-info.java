@@ -4,6 +4,7 @@ module com.example.restaurantconceptual {
 
     requires com.dlsc.formsfx;
     requires java.sql;
+    requires java.management;
 
     opens com.example.restaurantconceptual to javafx.fxml;
     exports com.example.restaurantconceptual;

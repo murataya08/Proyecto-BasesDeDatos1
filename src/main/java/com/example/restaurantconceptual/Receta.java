@@ -1,12 +1,12 @@
 package com.example.restaurantconceptual;
 
-public class Recetas {
+public class Receta {
     private final int id; // 0 cuando es nuevo y PostgreSQL todavía no lo ha insertado
     private int idPlatillo;
     private int idIngrediente;
     private Double cantidad;
 
-    public Recetas(int id, int idPlatillo, int idIngrediente, Double cantidad) {
+    public Receta(int id, int idPlatillo, int idIngrediente, Double cantidad) {
         this.id = id;
         this.idPlatillo = idPlatillo;
         this.idIngrediente = idIngrediente;

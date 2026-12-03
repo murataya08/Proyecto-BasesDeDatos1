@@ -1,31 +1,39 @@
 package com.example.restaurantconceptual;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseEvent;
+import javafx.stage.Stage;
+
+import java.sql.SQLException;
+import java.sql.Timestamp;
 
 public class RestaurantController {
     //Todos los elementos del fxml:
     //PESTAÑA 1:  ORDENES
     @FXML
-    private TableView tblOrdenes;
+    private TableView<Orden> tblOrdenes;
     @FXML
-    private TableColumn colOrdenId;
+    private TableColumn<Orden, Integer> colOrdenId;
     @FXML
-    private TableColumn colOrdenFechaHora;
+    private TableColumn<Orden, Timestamp> colOrdenFechaHora;
     @FXML
-    private TableColumn colOrdenMesa;
+    private TableColumn<Orden, Integer> colOrdenMesa;
     @FXML
-    private TableColumn colOrdenStaff;
+    private TableColumn<Orden, Integer> colOrdenStaff;
     @FXML
-    private TableColumn colOrdenEstado;
+    private TableColumn<Orden, String> colOrdenEstado;
     @FXML
     private DatePicker dpOrdenFecha;
     @FXML
-    private ComboBox cbOrdenMesa;
+    private ComboBox<Integer> cbOrdenMesa;
     @FXML
-    private ComboBox cbOrdenStaff;
+    private ComboBox<Integer> cbOrdenStaff;
     @FXML
-    private ComboBox cbOrdenEstado;
+    private ComboBox<String> cbOrdenEstado;
     @FXML
     private Button btnGuardarOrden;
     @FXML
@@ -33,43 +41,43 @@ public class RestaurantController {
     @FXML
     private Button btnLimpiarOrden;
     @FXML
-    private ComboBox cbOrdenPlatillo;
+    private ComboBox<Integer> cbOrdenPlatillo;
     @FXML
-    private Spinner spOrdenCantidad;
+    private Spinner<Integer> spOrdenCantidad;
     @FXML
     private TextField txtOrdenComentarios;
     @FXML
     private Button btnAgregarPlatilloOrden;
     @FXML
-    private TableView tblDetalleOrden;
+    private TableView<DetalleOrden> tblDetalleOrden;
     @FXML
-    private TableColumn colDetallePlatillo;
+    private TableColumn<DetalleOrden, Integer> colDetallePlatillo;
     @FXML
-    private TableColumn colDetalleCantidad;
+    private TableColumn<DetalleOrden, Integer> colDetalleCantidad;
     @FXML
-    private TableColumn colDetalleComentarios;
+    private TableColumn<DetalleOrden, String> colDetalleComentarios;
 
     //PESTAÑA 2: RESERVACIONES
     @FXML
-    private TableView tblReservaciones;
+    private TableView<Reservacion> tblReservaciones;
     @FXML
-    private TableColumn colReservaId;
+    private TableColumn<Reservacion, Integer> colReservaId;
     @FXML
-    private TableColumn colReservaCliente;
+    private TableColumn<Reservacion, Integer> colReservaCliente;
     @FXML
-    private TableColumn colReservaMesa;
+    private TableColumn<Reservacion, Integer> colReservaMesa;
     @FXML
-    private TableColumn colReservaFechaHora;
+    private TableColumn<Reservacion, Timestamp> colReservaFechaHora;
     @FXML
-    private TableColumn colReservaPersonas;
+    private TableColumn<Reservacion, Integer> colReservaPersonas;
     @FXML
-    private ComboBox cbReservaCliente;
+    private ComboBox<Integer> cbReservaCliente;
     @FXML
-    private ComboBox cbReservaMesa;
+    private ComboBox<Integer> cbReservaMesa;
     @FXML
     private DatePicker dpReservaFecha;
     @FXML
-    private Spinner spReservaPersonas;
+    private Spinner<Integer> spReservaPersonas;
     @FXML
     private TextField txtReservaHora;
     @FXML
@@ -81,11 +89,11 @@ public class RestaurantController {
 
     // PESTAÑA 3: MESAS
     @FXML
-    private TableView tblMesas;
+    private TableView<Mesa> tblMesas;
     @FXML
-    private TableColumn colMesaNumero;
+    private TableColumn<Mesa, Integer> colMesaNumero;
     @FXML
-    private TableColumn colMesaDetalles;
+    private TableColumn<Mesa, String> colMesaDetalles;
     @FXML
     private TextField txtMesaNumero;
     @FXML
@@ -99,21 +107,21 @@ public class RestaurantController {
 
     //PESTAÑA 4: CLIENTES
     @FXML
-    private TableView tblClientes;
+    private TableView<Cliente> tblClientes;
     @FXML
-    private TableColumn colClienteId;
+    private TableColumn<Cliente, Integer> colClienteId;
     @FXML
-    private TableColumn colClienteNombre;
+    private TableColumn<Cliente, String> colClienteNombre;
     @FXML
-    private TableColumn colClienteApellido;
+    private TableColumn<Cliente, String> colClienteApellido;
     @FXML
-    private TableColumn colClienteTelefono;
+    private TableColumn<Cliente, String> colClienteTelefono;
     @FXML
-    private TableColumn colClienteCelular;
+    private TableColumn<Cliente, String> colClienteCelular;
     @FXML
-    private TableColumn colClienteCorreo;
+    private TableColumn<Cliente, String> colClienteCorreo;
     @FXML
-    private TableColumn colClienteDetalles;
+    private TableColumn<Cliente, String> colClienteDetalles;
     @FXML
     private TextField txtClienteNombre;
     @FXML
@@ -135,21 +143,21 @@ public class RestaurantController {
 
     //PESTAÑA 5: STAFF
     @FXML
-    private TableView tblStaff;
+    private TableView<Staff> tblStaff;
     @FXML
-    private TableColumn colStaffId;
+    private TableColumn<Staff, Integer> colStaffId;
     @FXML
-    private TableColumn colStaffNombre;
+    private TableColumn<Staff, String> colStaffNombre;
     @FXML
-    private TableColumn colStaffApellido;
+    private TableColumn<Staff, String> colStaffApellido;
     @FXML
-    private TableColumn colStaffRol;
+    private TableColumn<Staff, String> colStaffRol;
     @FXML
     private TextField txtStaffNombre;
     @FXML
     private TextField txtStaffApellido;
     @FXML
-    private ComboBox cbStaffRol;
+    private ComboBox<String> cbStaffRol;
     @FXML
     private Button btnGuardarStaff;
     @FXML
@@ -163,35 +171,35 @@ public class RestaurantController {
     @FXML
     private Button btnGuardarRol;
     @FXML
-    private TableView tblRoles;
+    private TableView<StaffRol> tblRoles;
     @FXML
-    private TableColumn colRolCodigo;
+    private TableColumn<StaffRol, String> colRolCodigo;
     @FXML
-    private TableColumn colRolDescripcion;
+    private TableColumn<StaffRol, String> colRolDescripcion;
 
     //PESTAÑA 6: MENU
     @FXML
     private DatePicker dpMenuFecha;
     @FXML
-    private ComboBox cbMenuSeleccionado;
+    private ComboBox<Integer> cbMenuSeleccionado;
     @FXML
     private Button btnGuardarMenu;
     @FXML
-    private TableView tblPlatillos;
+    private TableView<Platillo> tblPlatillos;
     @FXML
-    private TableColumn colPlatilloId;
+    private TableColumn<Platillo, Integer> colPlatilloId;
     @FXML
-    private TableColumn colPlatilloDescripcion;
+    private TableColumn<Platillo, String> colPlatilloDescripcion;
     @FXML
-    private TableColumn colPlatilloPrecio;
+    private TableColumn<Platillo, Double> colPlatilloPrecio;
     @FXML
-    private TableColumn colPlatilloMenuId;
+    private TableColumn<Platillo, Integer> colPlatilloMenuId;
     @FXML
     private TextField txtPlatilloDescripcion;
     @FXML
     private TextField txtPlatilloPrecio;
     @FXML
-    private ComboBox cbPlatilloMenu;
+    private ComboBox<Integer> cbPlatilloMenu;
     @FXML
     private Button btnGuardarPlatillo;
     @FXML
@@ -203,58 +211,111 @@ public class RestaurantController {
     @FXML
     private TextField txtIngredienteNombre;
     @FXML
-    private ComboBox cbIngredienteTipo;
+    private ComboBox<String> cbIngredienteTipo;
     @FXML
     private Button btnGuardarIngrediente;
     @FXML
     private Button btnEliminarIngrediente;
     @FXML
-    private TableView tblIngredientes;
+    private TableView<Ingrediente> tblIngredientes;
     @FXML
-    private TableColumn colIngredienteId;
+    private TableColumn<Ingrediente, Integer> colIngredienteId;
     @FXML
-    private TableColumn colIngredienteNombre;
+    private TableColumn<Ingrediente, String> colIngredienteNombre;
     @FXML
-    private TableColumn colIngredienteTipo;
+    private TableColumn<Ingrediente, String> colIngredienteTipo;
     @FXML
     private TextField txtRecetaCantidad;
     @FXML
-    private ComboBox cbRecetaPlatillo;
+    private ComboBox<String> cbRecetaPlatillo;
     @FXML
-    private ComboBox cbRecetaIngrediente;
+    private ComboBox<String> cbRecetaIngrediente;
     @FXML
     private Button btnAgregarReceta;
     @FXML
-    private TableView tblReceta;
+    private TableView<Receta> tblReceta;
     @FXML
-    private TableColumn colRecetaPlatillo;
+    private TableColumn<Receta, String> colRecetaPlatillo;
     @FXML
-    private TableColumn colRecetaIngrediente;
+    private TableColumn<Receta, String> colRecetaIngrediente;
     @FXML
-    private TableColumn colRecetaCantidad;
+    private TableColumn<Receta, Double> colRecetaCantidad;
     @FXML
     private TextField txtIngredienteTipoCodigo;
     @FXML
     private TextField txtIngredienteTipoDescripcion;
     @FXML
-    private TableView tblIngredienteTipo;
+    private TableView<TipoIngrediente> tblIngredienteTipo;
     @FXML
-    private TableColumn colIngredienteTipoCodigo;
+    private TableColumn<TipoIngrediente, String> colIngredienteTipoCodigo;
     @FXML
-    private TableColumn colIngredienteTipoDescripcion;
+    private TableColumn<TipoIngrediente, String> colIngredienteTipoDescripcion;
+
+
+    private ConexionDB ordenes;
+    private ConexionDB detallesOrdenes;
+
+    @FXML
+    public void initialize() {
+        //Configurar de donde obtiene sus datos cada columna
+        //(atributo al que mapea cada columna)
+        colOrdenId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colOrdenStaff.setCellValueFactory(new PropertyValueFactory<>("idStaff"));
+        colOrdenMesa.setCellValueFactory(new PropertyValueFactory<>("numeroMesa"));
+        colOrdenFechaHora.setCellValueFactory(new PropertyValueFactory<>("fechaHora"));
+        colOrdenEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+
+        colDetallePlatillo.setCellValueFactory(new PropertyValueFactory<>("idPlatillo"));
+        colDetalleCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
+        colDetalleComentarios.setCellValueFactory(new PropertyValueFactory<>("comentarios"));
+        
+        //Detectar cuando se selecciona una orden
+        tblOrdenes.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    cargarDetalleOrden();
+                })
+        );
+
+        cargarTodosDatos();
+    }
 
 
     // PESTAÑA 1: ORDENES (customer_order + order_menu_item)
 
+    @FXML
+    private void cargarTblOrdenes() {
+        ordenes = new ConexionDB();
+        try {
+            ObservableList<Orden> listaOrdenes = FXCollections.observableArrayList(ordenes.getOrdenes());
+            tblOrdenes.setItems(listaOrdenes);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
+    private void cargarDetalleOrden() {
+        detallesOrdenes = new ConexionDB();
+        Orden orden = tblOrdenes.getSelectionModel().getSelectedItem();
+
+        if (orden != null) {
+            int idOrden = orden.getId();
+            try {
+                ObservableList<DetalleOrden> listaDetallesOrdenes = FXCollections.observableArrayList(detallesOrdenes.getDetallesOrdenes(idOrden));
+                tblDetalleOrden.setItems(listaDetallesOrdenes);
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+                mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+            }
+        }
+    }
+    
     // Todo esta sujeto a cambios, solo es para quitar los errores XD
     @FXML
     private void guardarOrden() {
         // TODO: insertar una nueva orden en customer_order y refrescar tablaOrdenes
-    }
-
-    @FXML
-    private void actualizarOrden() {
-        // TODO: actualizar los datos (por ejemplo estado, mesa, staff o fecha) de la orden seleccionada
     }
 
     @FXML
@@ -268,11 +329,6 @@ public class RestaurantController {
     }
 
     @FXML
-    private void seleccionarOrden() {
-        // TODO: cargar la orden seleccionada en el formulario y mostrar sus platillos en el detalle (order_menu_item)
-    }
-
-    @FXML
     private void agregarPlatilloOrden() {
         // TODO: agregar un menu_item con cantidad y comentarios a la orden actual (order_menu_item)
     }
@@ -283,11 +339,6 @@ public class RestaurantController {
     @FXML
     private void guardarReservacion() {
         // TODO: registrar una reservación en booking (cliente, mesa, fecha/hora, personas)
-    }
-
-    @FXML
-    private void actualizarReservacion() {
-        // TODO: modificar la reservación seleccionada en booking
     }
 
     @FXML
@@ -447,5 +498,24 @@ public class RestaurantController {
     @FXML
     private void agregarIngredientePlatillo() {
         // TODO: relacionar platillo, ingrediente y cantidad (item_quantity) en menu_item_ingredient
+    }
+
+    private void cargarTodosDatos(){
+        cargarTblOrdenes();
+    }
+
+    private void mostrarAlerta(String mensaje, String titulo, Alert.AlertType tipo) {
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+
+        //Obtener la ventana principal
+        Stage stage = null;
+
+
+        alerta.initOwner(stage); //Establece la ventana principal como propietaria de la alerta
+
+        alerta.showAndWait();
     }
 }

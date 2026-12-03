@@ -36,7 +36,7 @@
                             <font><Font size="22.0" /></font>
                         </Label>
 
-                        <TableView fx:id="tblOrdenes" onMouseClicked="#seleccionarOrden" prefHeight="170.0">
+                        <TableView fx:id="tblOrdenes" prefHeight="170.0">
                             <columns>
                                 <TableColumn fx:id="colOrdenId" prefWidth="70.0" text="ID" />
                                 <TableColumn fx:id="colOrdenFechaHora" prefWidth="230.0" text="Fecha y Hora" />

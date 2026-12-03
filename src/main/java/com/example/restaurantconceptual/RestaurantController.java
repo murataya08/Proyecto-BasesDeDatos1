@@ -5,7 +5,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 
 import java.sql.SQLException;
@@ -254,6 +253,15 @@ public class RestaurantController {
 
     private ConexionDB ordenes;
     private ConexionDB detallesOrdenes;
+    private ConexionDB reservaciones;
+    private ConexionDB mesas;
+    private ConexionDB clientes;
+    private ConexionDB staff;
+    private ConexionDB roles;
+    private ConexionDB platillos;
+    private ConexionDB ingredientes;
+    private ConexionDB tiposIngredientes;
+    private ConexionDB recetas;
 
     @FXML
     public void initialize() {
@@ -268,7 +276,48 @@ public class RestaurantController {
         colDetallePlatillo.setCellValueFactory(new PropertyValueFactory<>("idPlatillo"));
         colDetalleCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
         colDetalleComentarios.setCellValueFactory(new PropertyValueFactory<>("comentarios"));
-        
+
+        colReservaId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colReservaFechaHora.setCellValueFactory(new PropertyValueFactory<>("fechaReservacion"));
+        colReservaPersonas.setCellValueFactory(new PropertyValueFactory<>("cantidadPersonas"));
+        colReservaMesa.setCellValueFactory(new PropertyValueFactory<>("numeroMesa"));
+        colReservaCliente.setCellValueFactory(new PropertyValueFactory<>("idCliente"));
+
+        colMesaNumero.setCellValueFactory(new PropertyValueFactory<>("numero"));
+        colMesaDetalles.setCellValueFactory(new PropertyValueFactory<>("detalles"));
+
+        colClienteId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colClienteNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colClienteApellido.setCellValueFactory(new PropertyValueFactory<>("apellidos"));
+        colClienteTelefono.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
+        colClienteCelular.setCellValueFactory(new PropertyValueFactory<>("cellphoneNumber"));
+        colClienteCorreo.setCellValueFactory(new PropertyValueFactory<>("email"));
+        colClienteDetalles.setCellValueFactory(new PropertyValueFactory<>("clienteDetalles"));
+
+        colStaffId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colStaffRol.setCellValueFactory(new PropertyValueFactory<>("codigoRol"));
+        colStaffNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colStaffApellido.setCellValueFactory(new PropertyValueFactory<>("apellidos"));
+
+        colRolCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colRolDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
+
+        colPlatilloId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colPlatilloDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
+        colPlatilloPrecio.setCellValueFactory(new PropertyValueFactory<>("precio"));
+        colPlatilloMenuId.setCellValueFactory(new PropertyValueFactory<>("idMenu"));
+
+        colIngredienteId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colIngredienteNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colIngredienteTipo.setCellValueFactory(new PropertyValueFactory<>("codigoTipo"));
+
+        colIngredienteTipoCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colIngredienteTipoDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
+
+        colRecetaPlatillo.setCellValueFactory(new PropertyValueFactory<>("idPlatillo"));
+        colRecetaIngrediente.setCellValueFactory(new PropertyValueFactory<>("idIngrediente"));
+        colRecetaCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
+
         //Detectar cuando se selecciona una orden
         tblOrdenes.getSelectionModel().selectedItemProperty().addListener(
                 ((observable, oldValue, newValue) -> {
@@ -282,7 +331,6 @@ public class RestaurantController {
 
     // PESTAÑA 1: ORDENES (customer_order + order_menu_item)
 
-    @FXML
     private void cargarTblOrdenes() {
         ordenes = new ConexionDB();
         try {
@@ -312,7 +360,6 @@ public class RestaurantController {
         }
     }
     
-    // Todo esta sujeto a cambios, solo es para quitar los errores XD
     @FXML
     private void guardarOrden() {
         // TODO: insertar una nueva orden en customer_order y refrescar tablaOrdenes
@@ -336,6 +383,17 @@ public class RestaurantController {
 
     // PESTAÑA 2: RESERVACIONES (booking)
 
+    private void cargarTblReservaciones() {
+        reservaciones = new ConexionDB();
+        try {
+            ObservableList<Reservacion> listaReservaciones = FXCollections.observableArrayList(reservaciones.getReservaciones());
+            tblReservaciones.setItems(listaReservaciones);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
     @FXML
     private void guardarReservacion() {
         // TODO: registrar una reservación en booking (cliente, mesa, fecha/hora, personas)
@@ -358,6 +416,17 @@ public class RestaurantController {
 
     // PESTAÑA 3: MESAS (restaurant_table)
 
+    private void cargarTblMesas() {
+        mesas = new ConexionDB();
+        try {
+            ObservableList<Mesa> listaMesas = FXCollections.observableArrayList(mesas.getMesas());
+            tblMesas.setItems(listaMesas);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
     @FXML
     private void guardarMesa() {
         // TODO: registrar una nueva mesa en restaurant_table (table_number y table_details)
@@ -386,6 +455,17 @@ public class RestaurantController {
 
     // PESTAÑA 4: CLIENTES (customer)
 
+    private void cargarTblClientes() {
+        clientes = new ConexionDB();
+        try {
+            ObservableList<Cliente> listaClientes = FXCollections.observableArrayList(clientes.getClientes());
+            tblClientes.setItems(listaClientes);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
     @FXML
     private void guardarCliente() {
         // TODO: guardar un cliente nuevo en customer (getNombre, apellido, celular, teléfono, correo, detalles)
@@ -413,7 +493,28 @@ public class RestaurantController {
 
 
     // PESTAÑA 5: STAFF (staff + staff_role)
+    private void cargarTblStaff() {
+        staff = new ConexionDB();
+        try {
+            ObservableList<Staff> listaStaff = FXCollections.observableArrayList(staff.getStaff());
+            tblStaff.setItems(listaStaff);
 
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+    private void cargarTblRoles() {
+        roles = new ConexionDB();
+        try {
+            ObservableList<StaffRol> listaRoles = FXCollections.observableArrayList(roles.getRoles());
+            tblRoles.setItems(listaRoles);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
     @FXML
     private void guardarStaff() {
         // TODO: registrar un empleado en staff asignándole un staff_role_code
@@ -446,6 +547,18 @@ public class RestaurantController {
 
 
     // PESTAÑA 6: MENU (menu + menu_item)
+
+    private void cargarTblPlatillos() {
+        platillos = new ConexionDB();
+        try {
+            ObservableList<Platillo> listaPlatillos = FXCollections.observableArrayList(platillos.getPlatillos());
+            tblPlatillos.setItems(listaPlatillos);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
 
     @FXML
     private void guardarMenu() {
@@ -480,6 +593,42 @@ public class RestaurantController {
 
     // PESTAÑA 7: INGREDIENTES (ingredients + menu_item_ingredient)
 
+    private void cargarTblIngredientes() {
+        ingredientes = new ConexionDB();
+        try {
+            ObservableList<Ingrediente> listaIngredientes = FXCollections.observableArrayList(ingredientes.getIngredientes());
+            tblIngredientes.setItems(listaIngredientes);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
+    private void cargarTblTipoIngredientes() {
+        tiposIngredientes = new ConexionDB();
+        try {
+            ObservableList<TipoIngrediente> listaTiposIngredientes = FXCollections.observableArrayList(tiposIngredientes.getTiposIngredientes());
+            tblIngredienteTipo.setItems(listaTiposIngredientes);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
+    private void cargarTblRecetas() {
+        recetas = new ConexionDB();
+        try {
+            ObservableList<Receta> listaRecetas = FXCollections.observableArrayList(recetas.getRecetas());
+            tblReceta.setItems(listaRecetas);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
     @FXML
     private void guardarIngrediente() {
         // TODO: registrar un ingrediente en ingredients con su ingredient_type_code
@@ -502,6 +651,15 @@ public class RestaurantController {
 
     private void cargarTodosDatos(){
         cargarTblOrdenes();
+        cargarTblReservaciones();
+        cargarTblMesas();
+        cargarTblClientes();
+        cargarTblStaff();
+        cargarTblRoles();
+        cargarTblPlatillos();
+        cargarTblIngredientes();
+        cargarTblTipoIngredientes();
+        cargarTblRecetas();
     }
 
     private void mostrarAlerta(String mensaje, String titulo, Alert.AlertType tipo) {

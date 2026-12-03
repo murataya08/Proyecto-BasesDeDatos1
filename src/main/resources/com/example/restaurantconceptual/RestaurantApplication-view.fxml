@@ -566,7 +566,7 @@
                                         <TableView fx:id="tblIngredientes" onMouseClicked="#seleccionarIngrediente" prefHeight="145.0">
                                             <columns>
                                                 <TableColumn fx:id="colIngredienteId" prefWidth="90.0" text="ID" />
-                                                <TableColumn fx:id="colIngredienteNombre" prefWidth="430.0" text="Ingrediente" />
+                                                <TableColumn fx:id="colIngredienteNombre" prefWidth="430.0" text="Nombre" />
                                                 <TableColumn fx:id="colIngredienteTipo" prefWidth="353.0" text="Tipo / Categoría" />
                                             </columns>
                                             <placeholder><Label text="No hay ingredientes registrados" /></placeholder>

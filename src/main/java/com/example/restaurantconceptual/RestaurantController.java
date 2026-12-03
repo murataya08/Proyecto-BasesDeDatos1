@@ -337,7 +337,7 @@ public class RestaurantController {
 
     @FXML
     private void guardarCliente() {
-        // TODO: guardar un cliente nuevo en customer (nombre, apellido, celular, teléfono, correo, detalles)
+        // TODO: guardar un cliente nuevo en customer (getNombre, apellido, celular, teléfono, correo, detalles)
     }
 
     @FXML
@@ -370,7 +370,7 @@ public class RestaurantController {
 
     @FXML
     private void actualizarStaff() {
-        // TODO: actualizar nombre, apellido o rol del empleado seleccionado
+        // TODO: actualizar getNombre, apellido o rol del empleado seleccionado
     }
 
     @FXML

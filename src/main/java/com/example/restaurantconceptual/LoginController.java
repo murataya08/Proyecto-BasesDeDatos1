@@ -25,6 +25,12 @@ public class LoginController {
     private Label welcomeText;
 
     @FXML
+    public void initialize(){
+        usuarioTextfield.requestFocus();
+        usuarioTextfield.setOnAction(e -> passwordTextfield.requestFocus());
+        passwordTextfield.setOnAction(e -> ingresar());
+    }
+    @FXML
     public void ingresar() {
         String usuario = usuarioTextfield.getText() == null
                 ? "" : usuarioTextfield.getText().trim();

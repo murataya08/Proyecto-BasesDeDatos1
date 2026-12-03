@@ -19,10 +19,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<TabPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-         prefHeight="720.0" prefWidth="940.0" tabClosingPolicy="UNAVAILABLE"
-         xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-         fx:controller="com.example.restaurantconceptual.RestaurantController">
+<TabPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="940.0" tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.restaurantconceptual.RestaurantController">
     <tabs>
 
 
@@ -45,7 +42,7 @@
                                 <TableColumn fx:id="colOrdenFechaHora" prefWidth="230.0" text="Fecha y Hora" />
                                 <TableColumn fx:id="colOrdenMesa" prefWidth="150.0" text="# Mesa" />
                                 <TableColumn fx:id="colOrdenStaff" prefWidth="240.0" text="Staff Asignado" />
-                                <TableColumn fx:id="colOrdenEstado" prefWidth="205.0" text="Estado" />
+                                <TableColumn fx:id="colOrdenEstado" prefWidth="209.0" text="Estado" />
                             </columns>
                             <placeholder><Label text="No hay órdenes para mostrar" /></placeholder>
                         </TableView>
@@ -81,7 +78,7 @@
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="btnGuardarOrden" onAction="#guardarOrden" prefWidth="105.0" text="Guardar" />
-                                                <Button fx:id="btnActualizarOrden" onAction="#actualizarOrden" prefWidth="105.0" text="Actualizar" />
+                                                <Button fx:id="btnFiltrarOrden" onAction="#filtrarOrdenes" prefWidth="105.0" text="Filtrar" />
                                                 <Button fx:id="btnLimpiarOrden" onAction="#limpiarOrden" prefWidth="105.0" text="Limpiar" />
                                             </children>
                                         </HBox>
@@ -121,11 +118,14 @@
                                         <Label text="Platillos Agregados" />
                                         <TableView fx:id="tblDetalleOrden" prefHeight="135.0" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="colDetallePlatillo" prefWidth="300.0" text="Platillo" />
-                                                <TableColumn fx:id="colDetalleCantidad" prefWidth="130.0" text="Cantidad" />
-                                                <TableColumn fx:id="colDetalleComentarios" prefWidth="440.0" text="Comentarios" />
+                                                <TableColumn fx:id="colDetallePlatillo" prefWidth="308.0" text="Platillo" />
+                                                <TableColumn fx:id="colDetalleCantidad" prefWidth="121.0" text="Cantidad" />
+                                                <TableColumn fx:id="colDetalleComentarios" prefWidth="443.0" text="Comentarios" />
                                             </columns>
                                             <placeholder><Label text="No hay platillos en la orden" /></placeholder>
+                                 <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                 </columnResizePolicy>
                                         </TableView>
                                     </children>
                                 </VBox>
@@ -154,7 +154,7 @@
                                 <TableColumn fx:id="colReservaCliente" prefWidth="250.0" text="Cliente" />
                                 <TableColumn fx:id="colReservaMesa" prefWidth="140.0" text="# Mesa" />
                                 <TableColumn fx:id="colReservaFechaHora" prefWidth="240.0" text="Fecha y Hora" />
-                                <TableColumn fx:id="colReservaPersonas" prefWidth="185.0" text="Personas" />
+                                <TableColumn fx:id="colReservaPersonas" prefWidth="189.0" text="Personas" />
                             </columns>
                             <placeholder><Label text="No hay reservaciones registradas" /></placeholder>
                         </TableView>
@@ -193,7 +193,6 @@
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="btnGuardarReserva" onAction="#guardarReservacion" prefWidth="105.0" text="Guardar" />
-                                                <Button fx:id="btnActualizarReserva" onAction="#actualizarReservacion" prefWidth="105.0" text="Actualizar" />
                                                 <Button fx:id="btnEliminarReserva" onAction="#eliminarReservacion" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarReserva" onAction="#limpiarReservacion" prefWidth="105.0" text="Limpiar" />
                                             </children>
@@ -220,8 +219,8 @@
 
                         <TableView fx:id="tblMesas" onMouseClicked="#seleccionarMesa" prefHeight="280.0" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="colMesaNumero" prefWidth="220.0" text="Número de Mesa" />
-                                <TableColumn fx:id="colMesaDetalles" prefWidth="675.0" text="Detalles / Ubicación / Capacidad" />
+                                <TableColumn fx:id="colMesaNumero" prefWidth="148.0" text="Número de Mesa" />
+                                <TableColumn fx:id="colMesaDetalles" prefWidth="751.0" text="Detalles / Ubicación / Capacidad" />
                             </columns>
                             <placeholder><Label text="No hay mesas registradas" /></placeholder>
                         </TableView>
@@ -244,14 +243,13 @@
                                                 <Label text="Número de Mesa (PK)" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                                                 <Label text="Detalles de la Mesa" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                                                <TextField fx:id="txtMesaNumero" promptText="Ej. 1" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                                                <TextField fx:id="txtMesaDetalles" promptText="Ej. Terraza - 4 personas" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                                <TextField fx:id="txtMesaNumero" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <TextField fx:id="txtMesaDetalles" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                                             </children>
                                         </GridPane>
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="btnGuardarMesa" onAction="#guardarMesa" prefWidth="105.0" text="Guardar" />
-                                                <Button fx:id="btnActualizarMesa" onAction="#actualizarMesa" prefWidth="105.0" text="Actualizar" />
                                                 <Button fx:id="btnEliminarMesa" onAction="#eliminarMesa" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarMesa" onAction="#limpiarMesa" prefWidth="105.0" text="Limpiar" />
                                             </children>
@@ -284,7 +282,7 @@
                                 <TableColumn fx:id="colClienteTelefono" prefWidth="120.0" text="Teléfono" />
                                 <TableColumn fx:id="colClienteCelular" prefWidth="125.0" text="Celular" />
                                 <TableColumn fx:id="colClienteCorreo" prefWidth="165.0" text="Correo" />
-                                <TableColumn fx:id="colClienteDetalles" prefWidth="145.0" text="Notas" />
+                                <TableColumn fx:id="colClienteDetalles" prefWidth="149.0" text="Notas" />
                             </columns>
                             <placeholder><Label text="No hay clientes registrados" /></placeholder>
                         </TableView>
@@ -305,29 +303,29 @@
                                                 <RowConstraints vgrow="SOMETIMES" />
                                                 <RowConstraints vgrow="SOMETIMES" />
                                                 <RowConstraints vgrow="SOMETIMES" />
+                                    <RowConstraints vgrow="SOMETIMES" />
                                             </rowConstraints>
                                             <children>
                                                 <Label text="Nombre *" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                                                 <Label text="Apellido *" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                                                <Label text="Celular *" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                                                <Label text="Celular *" GridPane.rowIndex="2" />
 
                                                 <TextField fx:id="txtClienteNombre" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                                                 <TextField fx:id="txtClienteApellido" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                                                 <TextField fx:id="txtClienteCelular" GridPane.columnIndex="2" GridPane.rowIndex="1" />
 
-                                                <Label text="Teléfono fijo" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label text="Teléfono fijo" GridPane.columnIndex="2" />
                                                 <Label text="Correo electrónico" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                                                <Label text="Otros detalles / alergias" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                                                <Label text="Otros detalles" GridPane.columnIndex="2" GridPane.rowIndex="2" />
 
-                                                <TextField fx:id="txtClienteTelefono" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                                                <TextField fx:id="txtClienteCorreo" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                                                <TextField fx:id="txtClienteDetalles" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                                                <TextField fx:id="txtClienteTelefono" GridPane.rowIndex="4" />
+                                                <TextField fx:id="txtClienteCorreo" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                                                <TextField fx:id="txtClienteDetalles" GridPane.columnIndex="2" GridPane.rowIndex="4" />
                                             </children>
                                         </GridPane>
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="btnGuardarCliente" onAction="#guardarCliente" prefWidth="105.0" text="Guardar" />
-                                                <Button fx:id="btnActualizarCliente" onAction="#actualizarCliente" prefWidth="105.0" text="Actualizar" />
                                                 <Button fx:id="btnEliminarCliente" onAction="#eliminarCliente" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarCliente" onAction="#limpiarCliente" prefWidth="105.0" text="Limpiar" />
                                             </children>
@@ -358,7 +356,7 @@
                                 <TableColumn fx:id="colStaffId" prefWidth="90.0" text="ID" />
                                 <TableColumn fx:id="colStaffNombre" prefWidth="250.0" text="Nombre" />
                                 <TableColumn fx:id="colStaffApellido" prefWidth="250.0" text="Apellido" />
-                                <TableColumn fx:id="colStaffRol" prefWidth="305.0" text="Puesto / Rol" />
+                                <TableColumn fx:id="colStaffRol" prefWidth="309.0" text="Puesto / Rol" />
                             </columns>
                             <placeholder><Label text="No hay personal registrado" /></placeholder>
                         </TableView>
@@ -391,7 +389,6 @@
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="btnGuardarStaff" onAction="#guardarStaff" prefWidth="105.0" text="Guardar" />
-                                                <Button fx:id="btnActualizarStaff" onAction="#actualizarStaff" prefWidth="105.0" text="Actualizar" />
                                                 <Button fx:id="btnEliminarStaff" onAction="#eliminarStaff" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarStaff" onAction="#limpiarStaff" prefWidth="105.0" text="Limpiar" />
                                             </children>
@@ -421,15 +418,15 @@
                                                 <Label text="Código Rol" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                                                 <Label text="Descripción del Rol" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                                                <TextField fx:id="txtRolCodigo" promptText="Ej. MES" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                                                <TextField fx:id="txtRolDescripcion" promptText="Ej. Mesero" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                                <TextField fx:id="txtRolCodigo" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <TextField fx:id="txtRolDescripcion" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                                                 <Button fx:id="btnGuardarRol" maxWidth="1.7976931348623157E308" onAction="#guardarRol" text="Agregar rol" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                                             </children>
                                         </GridPane>
                                         <TableView fx:id="tblRoles" prefHeight="110.0" VBox.vgrow="ALWAYS">
                                             <columns>
                                                 <TableColumn fx:id="colRolCodigo" prefWidth="200.0" text="Código" />
-                                                <TableColumn fx:id="colRolDescripcion" prefWidth="670.0" text="Descripción" />
+                                                <TableColumn fx:id="colRolDescripcion" prefWidth="673.0" text="Descripción" />
                                             </columns>
                                             <placeholder><Label text="No hay roles registrados" /></placeholder>
                                         </TableView>
@@ -476,7 +473,7 @@
                                 <TableColumn fx:id="colPlatilloId" prefWidth="80.0" text="ID" />
                                 <TableColumn fx:id="colPlatilloDescripcion" prefWidth="440.0" text="Descripción del Platillo" />
                                 <TableColumn fx:id="colPlatilloPrecio" prefWidth="170.0" text="Precio ($)" />
-                                <TableColumn fx:id="colPlatilloMenuId" prefWidth="205.0" text="Menú (ID / Fecha)" />
+                                <TableColumn fx:id="colPlatilloMenuId" prefWidth="209.0" text="Menú (ID / Fecha)" />
                             </columns>
                             <placeholder><Label text="No hay platillos en el menú" /></placeholder>
                         </TableView>
@@ -510,7 +507,6 @@
                                         <HBox alignment="CENTER" spacing="12.0">
                                             <children>
                                                 <Button fx:id="btnGuardarPlatillo" onAction="#guardarPlatillo" prefWidth="105.0" text="Guardar" />
-                                                <Button fx:id="btnActualizarPlatillo" onAction="#actualizarPlatillo" prefWidth="105.0" text="Actualizar" />
                                                 <Button fx:id="btnEliminarPlatillo" onAction="#eliminarPlatillo" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarPlatillo" onAction="#limpiarPlatillo" prefWidth="105.0" text="Limpiar" />
                                             </children>
@@ -571,7 +567,7 @@
                                             <columns>
                                                 <TableColumn fx:id="colIngredienteId" prefWidth="90.0" text="ID" />
                                                 <TableColumn fx:id="colIngredienteNombre" prefWidth="430.0" text="Ingrediente" />
-                                                <TableColumn fx:id="colIngredienteTipo" prefWidth="350.0" text="Tipo / Categoría" />
+                                                <TableColumn fx:id="colIngredienteTipo" prefWidth="353.0" text="Tipo / Categoría" />
                                             </columns>
                                             <placeholder><Label text="No hay ingredientes registrados" /></placeholder>
                                         </TableView>
@@ -579,6 +575,49 @@
                                 </VBox>
                             </content>
                         </TitledPane>
+                  <TitledPane animated="false" collapsible="false" text="Tipos de ingredientes (ingredient_type)">
+                     <content>
+                        <VBox spacing="8.0">
+                           <padding>
+                              <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+                           </padding>
+                           <children>
+                              <GridPane hgap="12.0" vgap="5.0">
+                                 <columnConstraints>
+                                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="40.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="35.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="25.0" />
+                                 </columnConstraints>
+                                 <rowConstraints>
+                                    <RowConstraints vgrow="SOMETIMES" />
+                                    <RowConstraints vgrow="SOMETIMES" />
+                                 </rowConstraints>
+                                 <children>
+                                    <Label text="Código del Tipo" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                    <Label text="Descripción" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                                    <TextField fx:id="txtIngredienteTipoCodigo" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                    <HBox spacing="8.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                       <children>
+                                          <Button fx:id="btnGuardarIngrediente1" onAction="#guardarIngrediente" text="Guardar" />
+                                          <Button fx:id="btnEliminarIngrediente1" onAction="#eliminarIngrediente" text="Eliminar" />
+                                       </children>
+                                    </HBox>
+                                    <TextField fx:id="txtIngredienteTipoDescripcion" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                 </children>
+                              </GridPane>
+                              <TableView fx:id="tblIngredienteTipo" onMouseClicked="#seleccionarIngrediente" prefHeight="145.0">
+                                 <columns>
+                                    <TableColumn fx:id="colIngredienteTipoCodigo" prefWidth="430.0" text="Código" />
+                                    <TableColumn fx:id="colIngredienteTipoDescripcion" prefWidth="353.0" text="Descripción" />
+                                 </columns>
+                                 <placeholder>
+                                    <Label text="No hay ingredientes registrados" />
+                                 </placeholder>
+                              </TableView>
+                           </children>
+                        </VBox>
+                     </content>
+                  </TitledPane>
 
                         <!-- Bloque 2: Receta por platillo (menu_item_ingredient) -->
                         <TitledPane animated="false" collapsible="false" text="Ingredientes por platillo (menu_item_ingredient)" VBox.vgrow="ALWAYS">
@@ -604,7 +643,7 @@
 
                                                 <ComboBox fx:id="cbRecetaPlatillo" maxWidth="1.7976931348623157E308" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                                                 <ComboBox fx:id="cbRecetaIngrediente" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                                <TextField fx:id="txtRecetaCantidad" promptText="Ej. 0.25" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                                <TextField fx:id="txtRecetaCantidad" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                                                 <Button fx:id="btnAgregarReceta" maxWidth="1.7976931348623157E308" onAction="#agregarIngredientePlatillo" text="Agregar a receta" GridPane.columnIndex="3" GridPane.rowIndex="1" />
                                             </children>
                                         </GridPane>
@@ -613,7 +652,7 @@
                                             <columns>
                                                 <TableColumn fx:id="colRecetaPlatillo" prefWidth="330.0" text="Platillo" />
                                                 <TableColumn fx:id="colRecetaIngrediente" prefWidth="330.0" text="Ingrediente" />
-                                                <TableColumn fx:id="colRecetaCantidad" prefWidth="210.0" text="Cantidad" />
+                                                <TableColumn fx:id="colRecetaCantidad" prefWidth="213.0" text="Cantidad" />
                                             </columns>
                                             <placeholder><Label text="No hay ingredientes asignados al platillo" /></placeholder>
                                         </TableView>

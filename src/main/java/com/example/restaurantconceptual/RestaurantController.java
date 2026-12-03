@@ -4,28 +4,247 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
 public class RestaurantController {
+    //Todos los elementos del fxml:
+    //PESTAÑA 1:  ORDENES
+    @FXML
+    private TableView tblOrdenes;
+    @FXML
+    private TableColumn colOrdenId;
+    @FXML
+    private TableColumn colOrdenFechaHora;
+    @FXML
+    private TableColumn colOrdenMesa;
+    @FXML
+    private TableColumn colOrdenStaff;
+    @FXML
+    private TableColumn colOrdenEstado;
+    @FXML
+    private DatePicker dpOrdenFecha;
+    @FXML
+    private ComboBox cbOrdenMesa;
+    @FXML
+    private ComboBox cbOrdenStaff;
+    @FXML
+    private ComboBox cbOrdenEstado;
+    @FXML
+    private Button btnGuardarOrden;
+    @FXML
+    private Button btnFiltrarOrden;
+    @FXML
+    private Button btnLimpiarOrden;
+    @FXML
+    private ComboBox cbOrdenPlatillo;
+    @FXML
+    private Spinner spOrdenCantidad;
+    @FXML
+    private TextField txtOrdenComentarios;
+    @FXML
+    private Button btnAgregarPlatilloOrden;
+    @FXML
+    private TableView tblDetalleOrden;
+    @FXML
+    private TableColumn colDetallePlatillo;
+    @FXML
+    private TableColumn colDetalleCantidad;
+    @FXML
+    private TableColumn colDetalleComentarios;
+
+    //PESTAÑA 2: RESERVACIONES
+    @FXML
+    private TableView tblReservaciones;
+    @FXML
+    private TableColumn colReservaId;
+    @FXML
+    private TableColumn colReservaCliente;
+    @FXML
+    private TableColumn colReservaMesa;
+    @FXML
+    private TableColumn colReservaFechaHora;
+    @FXML
+    private TableColumn colReservaPersonas;
+    @FXML
+    private ComboBox cbReservaCliente;
+    @FXML
+    private ComboBox cbReservaMesa;
+    @FXML
+    private DatePicker dpReservaFecha;
+    @FXML
+    private Spinner spReservaPersonas;
+    @FXML
+    private TextField txtReservaHora;
+    @FXML
+    private Button btnGuardarReserva;
+    @FXML
+    private Button btnEliminarReserva;
+    @FXML
+    private Button btnLimpiarReserva;
+
+    // PESTAÑA 3: MESAS
+    @FXML
+    private TableView tblMesas;
+    @FXML
+    private TableColumn colMesaNumero;
+    @FXML
+    private TableColumn colMesaDetalles;
+    @FXML
+    private TextField txtMesaNumero;
+    @FXML
+    private TextField txtMesaDetalles;
+    @FXML
+    private Button btnGuardarMesa;
+    @FXML
+    private Button btnEliminarMesa;
+    @FXML
+    private Button btnLimpiarMesa;
+
+    //PESTAÑA 4: CLIENTES
+    @FXML
+    private TableView tblClientes;
+    @FXML
+    private TableColumn colClienteId;
+    @FXML
+    private TableColumn colClienteNombre;
+    @FXML
+    private TableColumn colClienteApellido;
+    @FXML
+    private TableColumn colClienteTelefono;
+    @FXML
+    private TableColumn colClienteCelular;
+    @FXML
+    private TableColumn colClienteCorreo;
+    @FXML
+    private TableColumn colClienteDetalles;
+    @FXML
+    private TextField txtClienteNombre;
+    @FXML
+    private TextField txtClienteApellido;
+    @FXML
+    private TextField txtClienteTelefono;
+    @FXML
+    private TextField txtClienteCelular;
+    @FXML
+    private TextField txtClienteCorreo;
+    @FXML
+    private TextField txtClienteDetalles;
+    @FXML
+    private Button btnGuardarCliente;
+    @FXML
+    private Button btnEliminarCliente;
+    @FXML
+    private Button btnLimpiarCliente;
+
+    //PESTAÑA 5: STAFF
+    @FXML
+    private TableView tblStaff;
+    @FXML
+    private TableColumn colStaffId;
+    @FXML
+    private TableColumn colStaffNombre;
+    @FXML
+    private TableColumn colStaffApellido;
+    @FXML
+    private TableColumn colStaffRol;
+    @FXML
+    private TextField txtStaffNombre;
+    @FXML
+    private TextField txtStaffApellido;
+    @FXML
+    private ComboBox cbStaffRol;
+    @FXML
+    private Button btnGuardarStaff;
+    @FXML
+    private Button btnEliminarStaff;
+    @FXML
+    private Button btnLimpiarStaff;
+    @FXML
+    private TextField txtRolCodigo;
+    @FXML
+    private TextField txtRolDescripcion;
+    @FXML
+    private Button btnGuardarRol;
+    @FXML
+    private TableView tblRoles;
+    @FXML
+    private TableColumn colRolCodigo;
+    @FXML
+    private TableColumn colRolDescripcion;
+
+    //PESTAÑA 6: MENU
+    @FXML
+    private DatePicker dpMenuFecha;
+    @FXML
+    private ComboBox cbMenuSeleccionado;
+    @FXML
+    private Button btnGuardarMenu;
+    @FXML
+    private TableView tblPlatillos;
+    @FXML
+    private TableColumn colPlatilloId;
+    @FXML
+    private TableColumn colPlatilloDescripcion;
+    @FXML
+    private TableColumn colPlatilloPrecio;
+    @FXML
+    private TableColumn colPlatilloMenuId;
+    @FXML
+    private TextField txtPlatilloDescripcion;
+    @FXML
+    private TextField txtPlatilloPrecio;
+    @FXML
+    private ComboBox cbPlatilloMenu;
+    @FXML
+    private Button btnGuardarPlatillo;
+    @FXML
+    private Button btnEliminarPlatillo;
+    @FXML
+    private Button btnLimpiarPlatillo;
+
+    //PESTAÑA 7: INGREDIENTES
+    @FXML
+    private TextField txtIngredienteNombre;
+    @FXML
+    private ComboBox cbIngredienteTipo;
+    @FXML
+    private Button btnGuardarIngrediente;
+    @FXML
+    private Button btnEliminarIngrediente;
+    @FXML
+    private TableView tblIngredientes;
+    @FXML
+    private TableColumn colIngredienteId;
+    @FXML
+    private TableColumn colIngredienteNombre;
+    @FXML
+    private TableColumn colIngredienteTipo;
+    @FXML
+    private TextField txtRecetaCantidad;
+    @FXML
+    private ComboBox cbRecetaPlatillo;
+    @FXML
+    private ComboBox cbRecetaIngrediente;
+    @FXML
+    private Button btnAgregarReceta;
+    @FXML
+    private TableView tblReceta;
+    @FXML
+    private TableColumn colRecetaPlatillo;
+    @FXML
+    private TableColumn colRecetaIngrediente;
+    @FXML
+    private TableColumn colRecetaCantidad;
+    @FXML
+    private TextField txtIngredienteTipoCodigo;
+    @FXML
+    private TextField txtIngredienteTipoDescripcion;
+    @FXML
+    private TableView tblIngredienteTipo;
+    @FXML
+    private TableColumn colIngredienteTipoCodigo;
+    @FXML
+    private TableColumn colIngredienteTipoDescripcion;
 
 
     // PESTAÑA 1: ORDENES (customer_order + order_menu_item)
-
-    @FXML
-    private TextField ordenesIdText;
-    @FXML
-    private TextField ordenesFechayhoraText;
-    @FXML
-    private TextField ordenesMesaText;
-    @FXML
-    private TextField ordenesStaffText;
-    @FXML
-    private ChoiceBox<?> ordenesEstadoChoiceBox;
-    @FXML
-    private TableView<?> tablaOrdenes;
-    @FXML
-    private Button ordenesActualizarBoton;
-    @FXML
-    private Button ordenesFiltrarBoton;
-    @FXML
-    private Button ordenesLimpiarBoton;
 
     // Todo esta sujeto a cambios, solo es para quitar los errores XD
     @FXML

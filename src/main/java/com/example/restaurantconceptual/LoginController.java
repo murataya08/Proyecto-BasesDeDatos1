@@ -15,10 +15,7 @@ import java.sql.SQLException;
 
 public class LoginController {
 
-    private static final String urlPredeterminada = "jdbc:postgresql://localhost:5432/restaurant";
 
-    @FXML
-    private TextField urlTextfield;
     @FXML
     private TextField usuarioTextfield;
     @FXML
@@ -28,19 +25,11 @@ public class LoginController {
     private Label welcomeText;
 
     @FXML
-    private void initialize() {
-        urlTextfield.setText(urlPredeterminada);
-    }
-
-
-    @FXML
     public void ingresar() {
         String usuario = usuarioTextfield.getText() == null
                 ? "" : usuarioTextfield.getText().trim();
         String password = passwordTextfield.getText() == null
                 ? "" : passwordTextfield.getText();
-        String url = urlTextfield.getText() == null
-                ? "" : urlTextfield.getText().trim();
 
         if (usuario.isEmpty()) {
             mostrarAlerta("Datos incompletos", "Error", Alert.AlertType.ERROR);
@@ -52,12 +41,9 @@ public class LoginController {
             passwordTextfield.requestFocus();
             return;
         }
-        if (url.isEmpty()) {
-            mostrarAlerta("Datos incompletos", "Error", Alert.AlertType.ERROR);
-            passwordTextfield.requestFocus();
-            return;
-        }
-            ConexionDB.configurar(url, usuario, password);
+
+
+            ConexionDB.configurar("jdbc:postgresql://localhost:5432/restaurant", usuario, password);
 
             try (Connection conexion = ConexionDB.abrirConexion()) {
 

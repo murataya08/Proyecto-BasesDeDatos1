@@ -11,7 +11,7 @@ public class LoginApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(LoginApplication.class.getResource("LoginRestaurant-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 340, 240);
+        Scene scene = new Scene(fxmlLoader.load(), 606, 353);
         stage.setTitle("Login");
         stage.setScene(scene);
         stage.show();

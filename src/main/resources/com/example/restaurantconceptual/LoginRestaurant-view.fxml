@@ -26,6 +26,5 @@
       </Label>
       <Label layoutX="262.0" layoutY="103.0" text="Restaurante DB" />
       <Button layoutX="261.0" layoutY="280.0" mnemonicParsing="false" onAction="#ingresar" text="Iniciar Sesion" />
-      <PasswordField />
    </children>
 </Pane>

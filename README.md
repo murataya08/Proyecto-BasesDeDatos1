@@ -12,8 +12,8 @@ Esta es una aplicación de escritorio para la gestión operativa y administrativ
 ## Entregables:
 
 ### /docs
-* E01 Documento de diseño de la base de datos
-* E02 Diagrama entidad–relación (ERD)
+* E01 Documento de diseño de la base de datos (pdf)
+* E02 Diagrama entidad–relación (ERD) (drawio y pdf)
 * E03 Esquema relacional (Integrado en E01)
 * E04 Diccionario de datos (Integrado en E01)
 * E10 Evidencias de pruebas funcionales
@@ -28,7 +28,7 @@ Esta es una aplicación de escritorio para la gestión operativa y administrativ
 * E08 Código fuente de la aplicación Java + Swing
 
 ### README.md
-* E09 Documentación técnica de la aplicación
+* E09 Documentación técnica de la aplicación (Markdown)
 
 ## Instalación y ejecución
 

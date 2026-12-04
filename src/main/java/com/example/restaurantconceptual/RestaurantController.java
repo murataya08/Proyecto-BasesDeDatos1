@@ -333,13 +333,6 @@ public class RestaurantController {
 
         tblOrdenes.getSelectionModel().selectedItemProperty().addListener(
                 ((observable, oldValue, newValue) -> {
-                    seleccionarOrden(newValue);
-                    cargarDetalleOrden();
-                })
-        );
-
-        tblOrdenes.getSelectionModel().selectedItemProperty().addListener(
-                ((observable, oldValue, newValue) -> {
                     cargarDetalleOrden();
                 })
         );
@@ -501,6 +494,7 @@ public class RestaurantController {
     private void filtrarOrdenes() {
         try {
             Integer numeroMesa = cbOrdenMesa.getValue();
+            Integer idStaff = cbOrdenStaff.getValue();
             String estado = cbOrdenEstado.getValue();
 
             if (estado != null && estado.isBlank()) {
@@ -509,7 +503,7 @@ public class RestaurantController {
 
             ConexionDB db = new ConexionDB();
             ObservableList<Orden> filtradas = FXCollections.observableArrayList(
-                    db.filtrarOrdenes(numeroMesa, estado)
+                    db.filtrarOrdenes(numeroMesa, idStaff, estado)
             );
             tblOrdenes.setItems(filtradas);
         } catch (SQLException e) {
@@ -587,6 +581,28 @@ public class RestaurantController {
         } catch (SQLException e) {
             e.printStackTrace();
             mostrarAlerta("Error al agregar el platillo a la orden: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void eliminarPlatilloOrden() {
+        DetalleOrden detalleSeleccionado = tblDetalleOrden.getSelectionModel().getSelectedItem();
+        if (detalleSeleccionado == null) {
+            mostrarAlerta("Seleccione un platillo de la tabla de detalles para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarDetalleOrden(detalleSeleccionado.getId());
+
+            if (filasEliminadas > 0) {
+                cargarDetalleOrden();
+                mostrarAlerta("Platillo eliminado de la orden", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al eliminar el platillo de la orden: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
         }
     }
 
@@ -1139,6 +1155,32 @@ public class RestaurantController {
         }
     }
 
+    @FXML
+    private void eliminarRol() {
+        StaffRol seleccionado = tblRoles.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta("Seleccione un rol de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarRol(seleccionado.getCodigo());
+
+            if (filasEliminadas > 0) {
+                cargarTblRoles();
+                cargarCombosStaff();
+                txtRolCodigo.clear();
+                txtRolDescripcion.clear();
+                tblRoles.getSelectionModel().clearSelection();
+                mostrarAlerta("Rol eliminado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar el rol (puede tener empleados asignados): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
+    }
 
     // PESTAÑA 6: MENU (menu + menu_item)
 

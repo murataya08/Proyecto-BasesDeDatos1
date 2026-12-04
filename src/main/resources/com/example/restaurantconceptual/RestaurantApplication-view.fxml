@@ -96,12 +96,13 @@
                                             <columnConstraints>
                                                 <ColumnConstraints hgrow="SOMETIMES" percentWidth="30.0" />
                                                 <ColumnConstraints hgrow="SOMETIMES" percentWidth="15.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="38.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="17.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="43.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="15.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="14.0" prefWidth="100.0" />
                                             </columnConstraints>
                                             <rowConstraints>
-                                                <RowConstraints vgrow="SOMETIMES" />
-                                                <RowConstraints vgrow="SOMETIMES" />
+                                                <RowConstraints maxHeight="18.39998779296875" minHeight="17.6" prefHeight="18.39998779296875" vgrow="SOMETIMES" />
+                                                <RowConstraints maxHeight="26.399999999999995" minHeight="25.600012207031245" prefHeight="25.600012207031245" vgrow="SOMETIMES" />
                                             </rowConstraints>
                                             <children>
                                                 <Label text="Platillo (menu_item)" GridPane.columnIndex="0" GridPane.rowIndex="0" />
@@ -110,8 +111,9 @@
 
                                                 <ComboBox fx:id="cbOrdenPlatillo" maxWidth="1.7976931348623157E308" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                                                 <Spinner fx:id="spOrdenCantidad" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                                <TextField fx:id="txtOrdenComentarios" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                                <TextField fx:id="txtOrdenComentarios" prefHeight="26.0" prefWidth="282.0" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                                                 <Button fx:id="btnAgregarPlatilloOrden" maxWidth="1.7976931348623157E308" onAction="#agregarPlatilloOrden" text="Agregar platillo" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                                    <Button fx:id="btnEliminarPlatilloOrden" mnemonicParsing="false" onAction="#eliminarPlatilloOrden" prefHeight="26.0" prefWidth="128.0" text="Eliminar platillo" GridPane.columnIndex="4" GridPane.rowIndex="1" />
                                             </children>
                                         </GridPane>
 
@@ -408,8 +410,9 @@
                                         <GridPane hgap="12.0" vgap="5.0">
                                             <columnConstraints>
                                                 <ColumnConstraints hgrow="SOMETIMES" percentWidth="25.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="55.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="20.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="62.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="19.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="19.0" prefWidth="100.0" />
                                             </columnConstraints>
                                             <rowConstraints>
                                                 <RowConstraints vgrow="SOMETIMES" />
@@ -421,7 +424,8 @@
 
                                                 <TextField fx:id="txtRolCodigo" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                                                 <TextField fx:id="txtRolDescripcion" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                                <Button fx:id="btnGuardarRol" maxWidth="1.7976931348623157E308" onAction="#guardarRol" text="Agregar rol" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                                <Button fx:id="btnGuardarRol" maxWidth="1.7976931348623157E308" onAction="#guardarRol" prefHeight="26.0" prefWidth="185.0" text="Agregar rol" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                    <Button fx:id="btnEliminarRol" mnemonicParsing="false" onAction="#eliminarRol" prefHeight="26.0" prefWidth="168.0" text="Eliminar rol" GridPane.columnIndex="3" GridPane.rowIndex="1" />
                                             </children>
                                         </GridPane>
                                         <TableView fx:id="tblRoles" prefHeight="150.0" VBox.vgrow="ALWAYS">

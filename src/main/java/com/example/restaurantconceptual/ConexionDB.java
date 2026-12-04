@@ -43,7 +43,7 @@ public class ConexionDB {
     public ArrayList<Orden> getOrdenes() throws SQLException {
         ordenes = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM customer_order";
+        String query = "SELECT * FROM customer_order ORDER BY order_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -65,7 +65,7 @@ public class ConexionDB {
     public ArrayList<DetalleOrden> getDetallesOrdenes(int idOrden) throws SQLException {
         detallesOrdenes = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM order_menu_item WHERE order_id = "+idOrden;
+        String query = "SELECT * FROM order_menu_item WHERE order_id = "+idOrden+" ORDER BY order_menu_item_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -95,11 +95,14 @@ public class ConexionDB {
         }
     }
 
-    public ArrayList<Orden> filtrarOrdenes(Integer numeroMesa, String estado) throws SQLException {
+    public ArrayList<Orden> filtrarOrdenes(Integer numeroMesa, Integer idStaff, String estado) throws SQLException {
         ordenes = new ArrayList<>();
         StringBuilder query = new StringBuilder("SELECT * FROM customer_order WHERE 1=1");
         if (numeroMesa != null) {
             query.append(" AND table_number = ?");
+        }
+        if (idStaff != null) {
+            query.append(" AND staff_id = ?");
         }
         if (estado != null && !estado.isBlank()) {
             query.append(" AND status = ?");
@@ -111,6 +114,9 @@ public class ConexionDB {
             int idx = 1;
             if (numeroMesa != null) {
                 ps.setInt(idx++, numeroMesa);
+            }
+            if (idStaff != null) {
+                ps.setInt(idx++, idStaff);
             }
             if (estado != null && !estado.isBlank()) {
                 ps.setString(idx++, estado);
@@ -138,6 +144,15 @@ public class ConexionDB {
             ps.setInt(2, detalle.getIdOrden());
             ps.setInt(3, detalle.getCantidad());
             ps.setString(4, detalle.getComentarios());
+            return ps.executeUpdate();
+        }
+    }
+
+    public int eliminarDetalleOrden(int idDetalleOrden) throws SQLException {
+        String sql = "DELETE FROM order_menu_item WHERE order_menu_item_id = ?";
+        try (Connection conn = abrirConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idDetalleOrden);
             return ps.executeUpdate();
         }
     }
@@ -197,7 +212,7 @@ public class ConexionDB {
     public ArrayList<Reservacion> getReservaciones() throws SQLException {
         reservaciones = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM booking";
+        String query = "SELECT * FROM booking ORDER BY booking_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -266,7 +281,7 @@ public class ConexionDB {
     public ArrayList<Mesa> getMesas() throws SQLException {
         mesas = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM restaurant_table";
+        String query = "SELECT * FROM restaurant_table ORDER BY table_number";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -314,7 +329,7 @@ public class ConexionDB {
     public ArrayList<Cliente> getClientes() throws SQLException {
         clientes = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM customer";
+        String query = "SELECT * FROM customer ORDER BY customer_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -376,7 +391,7 @@ public class ConexionDB {
     public ArrayList<Staff> getStaff() throws SQLException {
         staff = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM staff";
+        String query = "SELECT * FROM staff ORDER BY staff_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -396,7 +411,7 @@ public class ConexionDB {
     public ArrayList<StaffRol> getRoles() throws SQLException {
         roles = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM staff_role";
+        String query = "SELECT * FROM staff_role ORDER BY staff_role_code";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -467,10 +482,19 @@ public class ConexionDB {
         }
     }
 
+    public int eliminarRol(String codigoRol) throws SQLException {
+        String sql = "DELETE FROM staff_role WHERE staff_role_code = ?";
+        try (Connection conn = abrirConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, codigoRol);
+            return ps.executeUpdate();
+        }
+    }
+
     public ArrayList<Platillo> getPlatillos() throws SQLException {
         platillos = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM menu_item";
+        String query = "SELECT * FROM menu_item ORDER BY menu_item_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -545,7 +569,7 @@ public class ConexionDB {
     public ArrayList<Ingrediente> getIngredientes() throws SQLException {
         ingredientes = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM ingredients";
+        String query = "SELECT * FROM ingredients ORDER BY ingredient_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -565,7 +589,7 @@ public class ConexionDB {
     public ArrayList<TipoIngrediente> getTiposIngredientes() throws SQLException {
         tiposIngredientes = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM ingredient_type";
+        String query = "SELECT * FROM ingredient_type ORDER BY ingredient_type_code";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -584,7 +608,7 @@ public class ConexionDB {
     public ArrayList<Receta> getRecetas() throws SQLException {
         recetas = new ArrayList<>();
         //Definir la consulta
-        String query = "SELECT * FROM menu_item_ingredient";
+        String query = "SELECT * FROM menu_item_ingredient ORDER BY menu_item_ingredient_id";
 
         try (Connection conn = abrirConexion();
              PreparedStatement ps = conn.prepareStatement(query);

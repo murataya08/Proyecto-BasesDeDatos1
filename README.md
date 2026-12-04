@@ -38,6 +38,8 @@ Esta es una aplicación de escritorio para la gestión operativa y administrativ
  4. Ejecutar Script de pruebas de integridad (`sql/03_test.sql`).
  5. Ejecutar la aplicación (Clase principal de Launcher.java)
 
+Nota: si el hay error de conexion es igual a null al hacer el login, aniadir la el archivo en /lib como libreria con clic derecho en IntelijIdea
+
 ## Guía rápida de uso
 
 * **Seleccionar para editar o eliminar:** Haz clic sobre un registro en la tabla correspondiente para cargar sus datos en el formulario.

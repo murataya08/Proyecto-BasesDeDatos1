@@ -24,7 +24,7 @@ Esta es una aplicación de escritorio para la gestión operativa y administrativ
 * E06 Script de inserción de datos de prueba
 * E06 Script de pruebas de restricciones de integridad
 
-### Nose
+### /src/main
 * E08 Código fuente de la aplicación Java + Swing
 
 ### README.md

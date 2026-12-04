@@ -197,6 +197,7 @@
                                                 <Button fx:id="btnGuardarReserva" onAction="#guardarReservacion" prefWidth="105.0" text="Guardar" />
                                                 <Button fx:id="btnEliminarReserva" onAction="#eliminarReservacion" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarReserva" onAction="#limpiarReservacion" prefWidth="105.0" text="Limpiar" />
+                                                <Button fx:id="btnInformeReservaciones" onAction="#generarInformeReservaciones" prefWidth="135.0" text="Informe (.txt)" />
                                             </children>
                                         </HBox>
                                     </children>
@@ -331,6 +332,7 @@
                                                 <Button fx:id="btnGuardarCliente" onAction="#guardarCliente" prefWidth="105.0" text="Guardar" />
                                                 <Button fx:id="btnEliminarCliente" onAction="#eliminarCliente" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarCliente" onAction="#limpiarCliente" prefWidth="105.0" text="Limpiar" />
+                                                <Button fx:id="btnInformeClientes" onAction="#generarInformeClientes" prefWidth="135.0" text="Informe (.txt)" />
                                             </children>
                                         </HBox>
                                     </children>
@@ -394,6 +396,7 @@
                                                 <Button fx:id="btnGuardarStaff" onAction="#guardarStaff" prefWidth="105.0" text="Guardar" />
                                                 <Button fx:id="btnEliminarStaff" onAction="#eliminarStaff" prefWidth="105.0" text="Eliminar" />
                                                 <Button fx:id="btnLimpiarStaff" onAction="#limpiarStaff" prefWidth="105.0" text="Limpiar" />
+                                                <Button fx:id="btnInformeStaff" onAction="#generarInformeStaff" prefWidth="135.0" text="Informe (.txt)" />
                                             </children>
                                         </HBox>
                                     </children>

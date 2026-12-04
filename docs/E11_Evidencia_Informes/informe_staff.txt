@@ -1,0 +1,11 @@
+INFORME DE PERSONAL (STAFF)
+============================================================
+ID | Nombre | Apellido | Rol
+------------------------------------------------------------
+1 | Ana | Torres | GERENTE
+2 | Luis | Ramirez | MESERO
+3 | Sofia | Morales | COCINA
+4 | Diego | Herrera | CAJA
+5 | Mariana | Lopez | MESERO
+------------------------------------------------------------
+Total empleados: 5

@@ -1,0 +1,10 @@
+INFORME DE CLIENTES
+============================================================
+ID | Nombre | Apellido | Telefono | Celular | Correo | Detalles
+------------------------------------------------------------
+1 | Valeria | Ruiz | 6622101001 | 6623101001 | valeriaruiz@gmail.com | Prefiere mesas cerca de la ventana.
+2 | Miguel | Soto | N/A | 6623101002 | miguelsoto@gmail.com | N/A
+3 | Daniela | Cruz | 6622101003 | 6623101003 | N/A | Evita alimentos muy picantes.
+4 | Jorge | Navarro | N/A | 6623101004 | jorgenavarro@gmail.com | N/A
+------------------------------------------------------------
+Total clientes: 4

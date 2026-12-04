@@ -10,6 +10,9 @@ import javafx.stage.Stage;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
+import java.io.File;
+import java.io.IOException;
+
 public class RestaurantController {
     //Todos los elementos del fxml:
     //PESTAÑA 1:  ORDENES
@@ -1667,5 +1670,53 @@ public class RestaurantController {
         alerta.initOwner(stage); //Establece la ventana principal como propietaria de la alerta
 
         alerta.showAndWait();
+    }
+    @FXML
+    private Button btnInformeReservaciones;
+    @FXML
+    private Button btnInformeClientes;
+    @FXML
+    private Button btnInformeStaff;
+
+    @FXML
+    private void generarInformeReservaciones() {
+        try {
+            ConexionDB db = new ConexionDB();
+            File archivo = ExportadorInformes.exportarReservaciones(db);
+            mostrarAlerta("Informe de reservaciones generado en:\n" + archivo.getAbsolutePath(),
+                    "Informe generado", Alert.AlertType.INFORMATION);
+        } catch (SQLException | IOException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al generar el informe de reservaciones: " + e.getMessage(),
+                    "Error al exportar", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void generarInformeClientes() {
+        try {
+            ConexionDB db = new ConexionDB();
+            File archivo = ExportadorInformes.exportarClientes(db);
+            mostrarAlerta("Informe de clientes generado en:\n" + archivo.getAbsolutePath(),
+                    "Informe generado", Alert.AlertType.INFORMATION);
+        } catch (SQLException | IOException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al generar el informe de clientes: " + e.getMessage(),
+                    "Error al exportar", Alert.AlertType.ERROR);
+        }
+    }
+
+    @FXML
+    private void generarInformeStaff() {
+        try {
+            ConexionDB db = new ConexionDB();
+            File archivo = ExportadorInformes.exportarStaff(db);
+            mostrarAlerta("Informe de staff generado en:\n" + archivo.getAbsolutePath(),
+                    "Informe generado", Alert.AlertType.INFORMATION);
+        } catch (SQLException | IOException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al generar el informe de staff: " + e.getMessage(),
+                    "Error al exportar", Alert.AlertType.ERROR);
+        }
     }
 }

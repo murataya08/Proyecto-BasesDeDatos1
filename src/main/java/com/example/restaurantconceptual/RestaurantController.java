@@ -226,9 +226,9 @@ public class RestaurantController {
     @FXML
     private TextField txtRecetaCantidad;
     @FXML
-    private ComboBox<String> cbRecetaPlatillo;
+    private ComboBox<Integer> cbRecetaPlatillo;
     @FXML
-    private ComboBox<String> cbRecetaIngrediente;
+    private ComboBox<Integer> cbRecetaIngrediente;
     @FXML
     private Button btnAgregarReceta;
     @FXML
@@ -262,6 +262,15 @@ public class RestaurantController {
     private ConexionDB ingredientes;
     private ConexionDB tiposIngredientes;
     private ConexionDB recetas;
+
+    private Orden ordenSeleccionada;
+    private Reservacion reservacionSeleccionada;
+    private Mesa mesaSeleccionada;
+    private Cliente clienteSeleccionado;
+    private Staff staffSeleccionado;
+    private Platillo platilloSeleccionado;
+    private Ingrediente ingredienteSeleccionado;
+    private TipoIngrediente tipoIngredienteSeleccionado;
 
     @FXML
     public void initialize() {
@@ -318,13 +327,58 @@ public class RestaurantController {
         colRecetaIngrediente.setCellValueFactory(new PropertyValueFactory<>("idIngrediente"));
         colRecetaCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
 
-        //Detectar cuando se selecciona una orden
+        cbOrdenEstado.setItems(FXCollections.observableArrayList("pendiente", "cancelado", "completado"));
+        spOrdenCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1));
+        spReservaPersonas.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 50, 2));
+
+        tblOrdenes.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarOrden(newValue);
+                    cargarDetalleOrden();
+                })
+        );
+
         tblOrdenes.getSelectionModel().selectedItemProperty().addListener(
                 ((observable, oldValue, newValue) -> {
                     cargarDetalleOrden();
                 })
         );
+        tblReservaciones.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarReservacion(newValue);
+                })
+        );
+        tblMesas.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarMesa(newValue);
+                })
+        );
+        tblClientes.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarCliente(newValue);
+                })
+        );
+        tblStaff.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarStaff(newValue);
+                })
+        );
+        tblPlatillos.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarPlatillo(newValue);
+                })
+        );
+        tblIngredientes.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarIngrediente(newValue);
+                })
+        );
 
+        tblIngredienteTipo.getSelectionModel().selectedItemProperty().addListener(
+                ((observable, oldValue, newValue) -> {
+                    seleccionarTipoIngrediente(newValue);
+                })
+        );
         cargarTodosDatos();
     }
 
@@ -359,25 +413,181 @@ public class RestaurantController {
             }
         }
     }
-    
+
+    private void cargarCombosOrden() {
+        ConexionDB db = new ConexionDB();
+        try {
+            cbOrdenMesa.setItems(FXCollections.observableArrayList(db.getNumerosMesa()));
+            cbOrdenStaff.setItems(FXCollections.observableArrayList(db.getIdsStaff()));
+            cbOrdenPlatillo.setItems(FXCollections.observableArrayList(db.getIdsPlatillos()));
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los catálogos de órdenes", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
+    private void seleccionarOrden(Orden orden) {
+        ordenSeleccionada = orden;
+        if (orden == null) {
+            return;
+        }
+
+        if (orden.getFechaHora() != null) {
+            dpOrdenFecha.setValue(orden.getFechaHora().toLocalDateTime().toLocalDate());
+        }
+        cbOrdenMesa.setValue(orden.getNumeroMesa());
+        cbOrdenStaff.setValue(orden.getIdStaff());
+        cbOrdenEstado.setValue(orden.getEstado());
+    }
+
     @FXML
     private void guardarOrden() {
-        // TODO: insertar una nueva orden en customer_order y refrescar tablaOrdenes
+        try {
+            if (dpOrdenFecha.getValue() == null) {
+                mostrarAlerta("Debe seleccionar una fecha", "Dato requerido", Alert.AlertType.WARNING);
+                dpOrdenFecha.requestFocus();
+                return;
+            }
+            if (cbOrdenMesa.getValue() == null) {
+                mostrarAlerta("Debe seleccionar un número de mesa", "Dato requerido", Alert.AlertType.WARNING);
+                cbOrdenMesa.requestFocus();
+                return;
+            }
+            if (cbOrdenStaff.getValue() == null) {
+                mostrarAlerta("Debe seleccionar el staff asignado", "Dato requerido", Alert.AlertType.WARNING);
+                cbOrdenStaff.requestFocus();
+                return;
+            }
+
+            String estado = cbOrdenEstado.getValue();
+            if (estado == null || estado.isBlank()) {
+                estado = "pendiente";
+            }
+
+            // Si ya había una orden seleccionada, conserva su hora original; si es nueva, usa la hora actual
+            java.time.LocalTime hora = (ordenSeleccionada != null && ordenSeleccionada.getFechaHora() != null)
+                    ? ordenSeleccionada.getFechaHora().toLocalDateTime().toLocalTime()
+                    : java.time.LocalTime.now();
+
+            Timestamp fechaHora = Timestamp.valueOf(dpOrdenFecha.getValue().atTime(hora));
+            int numeroMesa = cbOrdenMesa.getValue();
+            int idStaff = cbOrdenStaff.getValue();
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (ordenSeleccionada == null) {
+                Orden nuevaOrden = new Orden(0, idStaff, numeroMesa, fechaHora, estado);
+                resultado = db.insertarOrden(nuevaOrden);
+            } else {
+                Orden ordenActualizada = new Orden(ordenSeleccionada.getId(), idStaff, numeroMesa, fechaHora, estado);
+                resultado = db.actualizarOrden(ordenActualizada);
+            }
+
+            if (resultado > 0) {
+                cargarTblOrdenes();
+                limpiarOrden();
+                mostrarAlerta("Orden guardada correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar la orden: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        } catch (IllegalArgumentException e) {
+            mostrarAlerta(e.getMessage(), "Dato no válido", Alert.AlertType.WARNING);
+        }
     }
 
     @FXML
     private void filtrarOrdenes() {
-        // TODO: filtrar tablaOrdenes según número de mesa y/o estado elegido
+        try {
+            Integer numeroMesa = cbOrdenMesa.getValue();
+            String estado = cbOrdenEstado.getValue();
+
+            if (estado != null && estado.isBlank()) {
+                estado = null;
+            }
+
+            ConexionDB db = new ConexionDB();
+            ObservableList<Orden> filtradas = FXCollections.observableArrayList(
+                    db.filtrarOrdenes(numeroMesa, estado)
+            );
+            tblOrdenes.setItems(filtradas);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron filtrar las órdenes", "Error al filtrar", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void limpiarOrden() {
-        // TODO: limpiar campos de captura y quitar filtros para mostrar todas las órdenes
-    }
+        ordenSeleccionada = null;
+        dpOrdenFecha.setValue(null);
+        cbOrdenMesa.setValue(null);
+        cbOrdenStaff.setValue(null);
+        cbOrdenEstado.setValue(null);
+        tblOrdenes.getSelectionModel().clearSelection();
+
+        cbOrdenPlatillo.setValue(null);
+        if (spOrdenCantidad.getValueFactory() != null) {
+            spOrdenCantidad.getValueFactory().setValue(1);
+        }
+        txtOrdenComentarios.clear();
+        tblDetalleOrden.setItems(FXCollections.observableArrayList());
+
+        cargarTblOrdenes();
+}
 
     @FXML
     private void agregarPlatilloOrden() {
-        // TODO: agregar un menu_item con cantidad y comentarios a la orden actual (order_menu_item)
+        Orden ordenSeleccionada = tblOrdenes.getSelectionModel().getSelectedItem();
+        if (ordenSeleccionada == null) {
+            mostrarAlerta("Seleccione primero una orden de la tabla superior", "Orden no seleccionada", Alert.AlertType.WARNING);
+            return;
+        }
+
+        if (cbOrdenPlatillo.getValue() == null) {
+            mostrarAlerta("Debe seleccionar un platillo", "Dato requerido", Alert.AlertType.WARNING);
+            cbOrdenPlatillo.requestFocus();
+            return;
+        }
+
+        int cantidad = (spOrdenCantidad.getValue() != null) ? spOrdenCantidad.getValue() : 0;
+        if (cantidad <= 0) { // CHECK (order_menu_item_quantity > 0)
+            mostrarAlerta("La cantidad debe ser mayor a 0", "Dato no válido", Alert.AlertType.WARNING);
+            spOrdenCantidad.requestFocus();
+            return;
+        }
+
+        String comentarios = txtOrdenComentarios.getText().trim();
+        if (comentarios.isEmpty()) {
+            comentarios = null;
+        }
+
+        try {
+            DetalleOrden detalle = new DetalleOrden(
+                    0,
+                    cbOrdenPlatillo.getValue(),
+                    ordenSeleccionada.getId(),
+                    cantidad,
+                    comentarios
+            );
+
+            ConexionDB db = new ConexionDB();
+            int filasInsertadas = db.insertarDetalleOrden(detalle);
+
+            if (filasInsertadas > 0) {
+                cargarDetalleOrden();
+                cbOrdenPlatillo.setValue(null);
+                if (spOrdenCantidad.getValueFactory() != null) {
+                    spOrdenCantidad.getValueFactory().setValue(1);
+                }
+                txtOrdenComentarios.clear();
+                mostrarAlerta("Platillo agregado a la orden", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al agregar el platillo a la orden: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
 
@@ -394,24 +604,139 @@ public class RestaurantController {
             mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
         }
     }
+    private void cargarCombosReservacion() {
+        ConexionDB db = new ConexionDB();
+        try {
+            cbReservaCliente.setItems(FXCollections.observableArrayList(db.getIdsClientes()));
+            cbReservaMesa.setItems(FXCollections.observableArrayList(db.getNumerosMesa()));
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los catálogos de reservaciones", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
     @FXML
     private void guardarReservacion() {
-        // TODO: registrar una reservación en booking (cliente, mesa, fecha/hora, personas)
+        try {
+            if (cbReservaCliente.getValue() == null) {
+                mostrarAlerta("Debe seleccionar un cliente", "Dato requerido", Alert.AlertType.WARNING);
+                cbReservaCliente.requestFocus();
+                return;
+            }
+            if (cbReservaMesa.getValue() == null) {
+                mostrarAlerta("Debe seleccionar un número de mesa", "Dato requerido", Alert.AlertType.WARNING);
+                cbReservaMesa.requestFocus();
+                return;
+            }
+            if (dpReservaFecha.getValue() == null) {
+                mostrarAlerta("Debe seleccionar una fecha", "Dato requerido", Alert.AlertType.WARNING);
+                dpReservaFecha.requestFocus();
+                return;
+            }
+
+            String horaTexto = txtReservaHora.getText().trim();
+            if (horaTexto.isEmpty()) {
+                mostrarAlerta("Debe ingresar una hora en formato HH:mm (ej. 19:30)", "Dato requerido", Alert.AlertType.WARNING);
+                txtReservaHora.requestFocus();
+                return;
+            }
+
+            java.time.LocalTime hora = java.time.LocalTime.parse(horaTexto, java.time.format.DateTimeFormatter.ofPattern("H:mm"));
+            Timestamp fechaHora = Timestamp.valueOf(dpReservaFecha.getValue().atTime(hora));
+
+            int personas = (spReservaPersonas.getValue() != null) ? spReservaPersonas.getValue() : 0;
+            if (personas <= 0) {
+                mostrarAlerta("La cantidad de personas debe ser mayor a 0", "Dato no válido", Alert.AlertType.WARNING);
+                spReservaPersonas.requestFocus();
+                return;
+            }
+
+            int idCliente = cbReservaCliente.getValue();
+            int numeroMesa = cbReservaMesa.getValue();
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (reservacionSeleccionada == null) {
+                Reservacion nueva = new Reservacion(0, fechaHora, personas, numeroMesa, idCliente);
+                resultado = db.insertarReservacion(nueva);
+            } else {
+                Reservacion actualizada = new Reservacion(reservacionSeleccionada.getId(), fechaHora, personas, numeroMesa, idCliente);
+                resultado = db.actualizarReservacion(actualizada);
+            }
+
+            if (resultado > 0) {
+                cargarTblReservaciones();
+                limpiarReservacion();
+                mostrarAlerta("Reservación guardada correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (java.time.format.DateTimeParseException e) {
+            mostrarAlerta("La hora debe tener el formato HH:mm (por ejemplo, 19:30)", "Formato de hora inválido", Alert.AlertType.WARNING);
+            txtReservaHora.requestFocus();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar la reservación: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void eliminarReservacion() {
-        // TODO: eliminar la reservación seleccionada de booking
+        Reservacion seleccionada = (reservacionSeleccionada != null)
+                ? reservacionSeleccionada
+                : tblReservaciones.getSelectionModel().getSelectedItem();
+
+        if (seleccionada == null) {
+            mostrarAlerta("Seleccione una reservación de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarReservacion(seleccionada.getId());
+
+            if (filasEliminadas > 0) {
+                cargarTblReservaciones();
+                limpiarReservacion();
+                mostrarAlerta("Reservación eliminada correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al eliminar la reservación: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void limpiarReservacion() {
-        // TODO: limpiar los campos del formulario de reservaciones
+        reservacionSeleccionada = null;
+        cbReservaCliente.setValue(null);
+        cbReservaMesa.setValue(null);
+        dpReservaFecha.setValue(null);
+        txtReservaHora.clear();
+        if (spReservaPersonas.getValueFactory() != null) {
+            spReservaPersonas.getValueFactory().setValue(2);
+        }
+        tblReservaciones.getSelectionModel().clearSelection();
     }
 
-    @FXML
-    private void seleccionarReservacion() {
-        // TODO: pasar los datos de la fila seleccionada al formulario de reservaciones
+    private void seleccionarReservacion(Reservacion reservacion) {
+        reservacionSeleccionada = reservacion;
+
+        if (reservacion == null) {
+            return;
+        }
+
+        cbReservaCliente.setValue(reservacion.getIdCliente());
+        cbReservaMesa.setValue(reservacion.getNumeroMesa());
+
+        if (reservacion.getFechaReservacion() != null) {
+            java.time.LocalDateTime ldt = reservacion.getFechaReservacion().toLocalDateTime();
+            dpReservaFecha.setValue(ldt.toLocalDate());
+            txtReservaHora.setText(String.format("%02d:%02d", ldt.getHour(), ldt.getMinute()));
+        }
+
+        if (spReservaPersonas.getValueFactory() != null) {
+            spReservaPersonas.getValueFactory().setValue(reservacion.getCantidadPersonas());
+        }
     }
 
     // PESTAÑA 3: MESAS (restaurant_table)
@@ -429,27 +754,100 @@ public class RestaurantController {
     }
     @FXML
     private void guardarMesa() {
-        // TODO: registrar una nueva mesa en restaurant_table (table_number y table_details)
-    }
+        try {
+            String numeroTexto = txtMesaNumero.getText().trim();
+            String detalles = txtMesaDetalles.getText().trim();
 
-    @FXML
-    private void actualizarMesa() {
-        // TODO: actualizar los detalles de la mesa seleccionada
+            if (numeroTexto.isEmpty()) {
+                mostrarAlerta("Debe ingresar un número de mesa", "Dato requerido", Alert.AlertType.WARNING);
+                txtMesaNumero.requestFocus();
+                return;
+            }
+            if (detalles.isEmpty()) {
+                mostrarAlerta("Debe ingresar los detalles de la mesa", "Dato requerido", Alert.AlertType.WARNING);
+                txtMesaDetalles.requestFocus();
+                return;
+            }
+
+            int numero = Integer.parseInt(numeroTexto);
+            if (numero <= 0) { // CHECK (table_number > 0)
+                mostrarAlerta("El número de mesa debe ser mayor a 0", "Dato no válido", Alert.AlertType.WARNING);
+                txtMesaNumero.requestFocus();
+                return;
+            }
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (mesaSeleccionada == null) {
+                Mesa nuevaMesa = new Mesa(numero, detalles);
+                resultado = db.insertarMesa(nuevaMesa);
+            } else {
+                Mesa mesaActualizada = new Mesa(mesaSeleccionada.getNumero(), detalles);
+                resultado = db.actualizarMesa(mesaActualizada);
+            }
+
+            if (resultado > 0) {
+                cargarTblMesas();
+                cargarCombosOrden();
+                cargarCombosReservacion();
+                limpiarMesa();
+                mostrarAlerta("Mesa guardada correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (NumberFormatException e) {
+            mostrarAlerta("El número de mesa debe ser un valor entero válido", "Dato no válido", Alert.AlertType.WARNING);
+            txtMesaNumero.requestFocus();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar la mesa: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void eliminarMesa() {
-        // TODO: eliminar la mesa seleccionada si no tiene órdenes o reservas asociadas
-    }
+        Mesa seleccionada = (mesaSeleccionada != null)
+                ? mesaSeleccionada
+                : tblMesas.getSelectionModel().getSelectedItem();
+
+        if (seleccionada == null) {
+            mostrarAlerta("Seleccione una mesa de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarMesa(seleccionada.getNumero());
+
+            if (filasEliminadas > 0) {
+                cargarTblMesas();
+                cargarCombosOrden();
+                cargarCombosReservacion();
+                limpiarMesa();
+                mostrarAlerta("Mesa eliminada correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar la mesa (puede tener órdenes o reservaciones asociadas): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }    }
 
     @FXML
     private void limpiarMesa() {
-        // TODO: limpiar los campos del formulario de mesas
-    }
+        mesaSeleccionada = null;
+        txtMesaNumero.clear();
+        txtMesaNumero.setDisable(false);
+        txtMesaDetalles.clear();
+        tblMesas.getSelectionModel().clearSelection();    }
 
-    @FXML
-    private void seleccionarMesa() {
-        // TODO: cargar los datos de la mesa seleccionada al formulario
+    private void seleccionarMesa(Mesa mesa) {
+        mesaSeleccionada = mesa;
+
+        if (mesa == null) {
+            return;
+        }
+
+        txtMesaNumero.setText(String.valueOf(mesa.getNumero()));
+        txtMesaNumero.setDisable(true); // table_number es PK; para crear otra mesa se usa Limpiar
+        txtMesaDetalles.setText(mesa.getDetalles());
     }
 
 
@@ -468,27 +866,109 @@ public class RestaurantController {
     }
     @FXML
     private void guardarCliente() {
-        // TODO: guardar un cliente nuevo en customer (getNombre, apellido, celular, teléfono, correo, detalles)
-    }
+        try {
+            String nombre = txtClienteNombre.getText().trim();
+            String apellido = txtClienteApellido.getText().trim();
+            String celular = txtClienteCelular.getText().trim();
+            String telefono = txtClienteTelefono.getText().trim();
+            String correo = txtClienteCorreo.getText().trim();
+            String detalles = txtClienteDetalles.getText().trim();
 
-    @FXML
-    private void actualizarCliente() {
-        // TODO: actualizar los datos del cliente seleccionado
+            if (nombre.isEmpty()) {
+                mostrarAlerta("Debe ingresar el nombre del cliente", "Dato requerido", Alert.AlertType.WARNING);
+                txtClienteNombre.requestFocus();
+                return;
+            }
+            if (apellido.isEmpty()) {
+                mostrarAlerta("Debe ingresar el apellido del cliente", "Dato requerido", Alert.AlertType.WARNING);
+                txtClienteApellido.requestFocus();
+                return;
+            }
+            if (celular.isEmpty()) {
+                mostrarAlerta("Debe ingresar el celular del cliente", "Dato requerido", Alert.AlertType.WARNING);
+                txtClienteCelular.requestFocus();
+                return;
+            }
+
+            // Campos opcionales en BD: si vienen vacíos, se guardan como null
+            String telefonoFinal = telefono.isEmpty() ? null : telefono;
+            String correoFinal = correo.isEmpty() ? null : correo;
+            String detallesFinal = detalles.isEmpty() ? null : detalles;
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (clienteSeleccionado == null) {
+                Cliente nuevoCliente = new Cliente(0, nombre, apellido, telefonoFinal, celular, correoFinal, detallesFinal);
+                resultado = db.insertarCliente(nuevoCliente);
+            } else {
+                Cliente clienteActualizado = new Cliente(clienteSeleccionado.getId(), nombre, apellido, telefonoFinal, celular, correoFinal, detallesFinal);
+                resultado = db.actualizarCliente(clienteActualizado);
+            }
+
+            if (resultado > 0) {
+                cargarTblClientes();
+                cargarCombosReservacion();
+                limpiarCliente();
+                mostrarAlerta("Cliente guardado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar el cliente: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void eliminarCliente() {
-        // TODO: eliminar el cliente seleccionado si no tiene reservaciones asociadas
+        Cliente seleccionado = (clienteSeleccionado != null)
+                ? clienteSeleccionado
+                : tblClientes.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta("Seleccione un cliente de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarCliente(seleccionado.getId());
+
+            if (filasEliminadas > 0) {
+                cargarTblClientes();
+                cargarCombosReservacion();
+                limpiarCliente();
+                mostrarAlerta("Cliente eliminado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar el cliente (puede tener reservaciones asociadas): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void limpiarCliente() {
-        // TODO: limpiar los campos del formulario de clientes
-    }
+        clienteSeleccionado = null;
+        txtClienteNombre.clear();
+        txtClienteApellido.clear();
+        txtClienteTelefono.clear();
+        txtClienteCelular.clear();
+        txtClienteCorreo.clear();
+        txtClienteDetalles.clear();
+        tblClientes.getSelectionModel().clearSelection();    }
 
-    @FXML
-    private void seleccionarCliente() {
-        // TODO: rellenar el formulario de clientes con la fila elegida en la tabla
+    private void seleccionarCliente(Cliente cliente) {
+        clienteSeleccionado = cliente;
+
+        if (cliente == null) {
+            return;
+        }
+
+        txtClienteNombre.setText(cliente.getNombre() != null ? cliente.getNombre() : "");
+        txtClienteApellido.setText(cliente.getApellidos() != null ? cliente.getApellidos() : "");
+        txtClienteTelefono.setText(cliente.getPhoneNumber() != null ? cliente.getPhoneNumber() : "");
+        txtClienteCelular.setText(cliente.getCellphoneNumber() != null ? cliente.getCellphoneNumber() : "");
+        txtClienteCorreo.setText(cliente.getEmail() != null ? cliente.getEmail() : "");
+        txtClienteDetalles.setText(cliente.getClienteDetalles() != null ? cliente.getClienteDetalles() : "");
     }
 
 
@@ -515,34 +995,148 @@ public class RestaurantController {
             mostrarAlerta("No se pudieron cargar los datos desde la base de datos", "Error al cargar datos", Alert.AlertType.ERROR);
         }
     }
-    @FXML
-    private void guardarStaff() {
-        // TODO: registrar un empleado en staff asignándole un staff_role_code
+
+    private void cargarCombosStaff() {
+        ConexionDB db = new ConexionDB();
+        try {
+            cbStaffRol.setItems(FXCollections.observableArrayList(db.getCodigosRoles()));
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los roles de staff", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
-    private void actualizarStaff() {
-        // TODO: actualizar getNombre, apellido o rol del empleado seleccionado
+    private void guardarStaff() {
+        try {
+            String nombre = txtStaffNombre.getText().trim();
+            String apellido = txtStaffApellido.getText().trim();
+            String codigoRol = cbStaffRol.getValue();
+
+            if (nombre.isEmpty()) {
+                mostrarAlerta("Debe ingresar el nombre del empleado", "Dato requerido", Alert.AlertType.WARNING);
+                txtStaffNombre.requestFocus();
+                return;
+            }
+            if (apellido.isEmpty()) {
+                mostrarAlerta("Debe ingresar el apellido del empleado", "Dato requerido", Alert.AlertType.WARNING);
+                txtStaffApellido.requestFocus();
+                return;
+            }
+            if (codigoRol == null || codigoRol.isBlank()) {
+                mostrarAlerta("Debe seleccionar un rol", "Dato requerido", Alert.AlertType.WARNING);
+                cbStaffRol.requestFocus();
+                return;
+            }
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (staffSeleccionado == null) {
+                Staff nuevoEmpleado = new Staff(0, codigoRol, nombre, apellido);
+                resultado = db.insertarStaff(nuevoEmpleado);
+            } else {
+                Staff empleadoActualizado = new Staff(staffSeleccionado.getId(), codigoRol, nombre, apellido);
+                resultado = db.actualizarStaff(empleadoActualizado);
+            }
+
+            if (resultado > 0) {
+                cargarTblStaff();
+                cargarCombosOrden();
+                limpiarStaff();
+                mostrarAlerta("Empleado guardado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar el empleado: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void eliminarStaff() {
-        // TODO: eliminar el registro de staff seleccionado si no tiene órdenes asignadas
+        Staff seleccionado = (staffSeleccionado != null)
+                ? staffSeleccionado
+                : tblStaff.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta("Seleccione un empleado de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarStaff(seleccionado.getId());
+
+            if (filasEliminadas > 0) {
+                cargarTblStaff();
+                cargarCombosOrden();
+                limpiarStaff();
+                mostrarAlerta("Empleado eliminado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar el empleado (puede tener órdenes asignadas): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void limpiarStaff() {
-        // TODO: limpiar los campos del formulario de staff
+        staffSeleccionado = null;
+        txtStaffNombre.clear();
+        txtStaffApellido.clear();
+        cbStaffRol.setValue(null);
+        tblStaff.getSelectionModel().clearSelection();
     }
 
-    @FXML
-    private void seleccionarStaff() {
-        // TODO: cargar los datos del empleado seleccionado al formulario
-    }
+    private void seleccionarStaff(Staff empleado) {
+        staffSeleccionado = empleado;
+
+        if (empleado == null) {
+            return;
+        }
+
+        txtStaffNombre.setText(empleado.getNombre() != null ? empleado.getNombre() : "");
+        txtStaffApellido.setText(empleado.getApellidos() != null ? empleado.getApellidos() : "");
+        cbStaffRol.setValue(empleado.getCodigoRol());    }
 
     @FXML
     private void guardarRol() {
-        // TODO: agregar un nuevo puesto/rol en staff_role y actualizar el ComboBox de roles
+        try {
+            String codigo = txtRolCodigo.getText().trim();
+            String descripcion = txtRolDescripcion.getText().trim();
+
+            if (codigo.isEmpty()) {
+                mostrarAlerta("Debe ingresar el código del rol", "Dato requerido", Alert.AlertType.WARNING);
+                txtRolCodigo.requestFocus();
+                return;
+            }
+            if (codigo.length() > 10) {
+                mostrarAlerta("El código del rol no puede exceder 10 caracteres", "Dato no válido", Alert.AlertType.WARNING);
+                txtRolCodigo.requestFocus();
+                return;
+            }
+            if (descripcion.isEmpty()) {
+                mostrarAlerta("Debe ingresar la descripción del rol", "Dato requerido", Alert.AlertType.WARNING);
+                txtRolDescripcion.requestFocus();
+                return;
+            }
+
+            StaffRol nuevoRol = new StaffRol(codigo, descripcion);
+            ConexionDB db = new ConexionDB();
+            int filasInsertadas = db.insertarRol(nuevoRol);
+
+            if (filasInsertadas > 0) {
+                cargarTblRoles();
+                cargarCombosStaff();
+                cbStaffRol.setValue(codigo);
+                txtRolCodigo.clear();
+                txtRolDescripcion.clear();
+                mostrarAlerta("Rol agregado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar el rol: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
 
@@ -560,34 +1154,145 @@ public class RestaurantController {
         }
     }
 
+    private void cargarCombosMenu() {
+        ConexionDB db = new ConexionDB();
+        try {
+            ObservableList<Integer> idsMenus = FXCollections.observableArrayList(db.getIdsMenus());
+            cbMenuSeleccionado.setItems(idsMenus);
+            cbPlatilloMenu.setItems(idsMenus);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los menús", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
     @FXML
     private void guardarMenu() {
-        // TODO: crear un encabezado de menú por fecha en menu y refrescar selectores de menú
+        try {
+            if (dpMenuFecha.getValue() == null) {
+                mostrarAlerta("Debe seleccionar una fecha para el menú", "Dato requerido", Alert.AlertType.WARNING);
+                dpMenuFecha.requestFocus();
+                return;
+            }
+
+            Timestamp fechaMenu = Timestamp.valueOf(dpMenuFecha.getValue().atTime(java.time.LocalTime.now()));
+            Menu nuevoMenu = new Menu(0, fechaMenu);
+
+            ConexionDB db = new ConexionDB();
+            int filasInsertadas = db.insertarMenu(nuevoMenu);
+
+            if (filasInsertadas > 0) {
+                cargarCombosMenu();
+                dpMenuFecha.setValue(null);
+                mostrarAlerta("Menú creado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al crear el menú: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void guardarPlatillo() {
-        // TODO: registrar un platillo en menu_item (descripción, precio y menu_id)
-    }
+        try {
+            String descripcion = txtPlatilloDescripcion.getText().trim();
+            String precioTexto = txtPlatilloPrecio.getText().trim();
+            Integer idMenu = cbPlatilloMenu.getValue();
 
-    @FXML
-    private void actualizarPlatillo() {
-        // TODO: actualizar descripción, precio o menú del platillo seleccionado
+            if (descripcion.isEmpty()) {
+                mostrarAlerta("Debe ingresar la descripción del platillo", "Dato requerido", Alert.AlertType.WARNING);
+                txtPlatilloDescripcion.requestFocus();
+                return;
+            }
+            if (precioTexto.isEmpty()) {
+                mostrarAlerta("Debe ingresar el precio del platillo", "Dato requerido", Alert.AlertType.WARNING);
+                txtPlatilloPrecio.requestFocus();
+                return;
+            }
+            if (idMenu == null) {
+                mostrarAlerta("Debe seleccionar el menú al que pertenece el platillo", "Dato requerido", Alert.AlertType.WARNING);
+                cbPlatilloMenu.requestFocus();
+                return;
+            }
+
+            double precio = Double.parseDouble(precioTexto);
+            if (precio <= 0) { // CHECK (menu_item_price > 0)
+                mostrarAlerta("El precio debe ser mayor a 0", "Dato no válido", Alert.AlertType.WARNING);
+                txtPlatilloPrecio.requestFocus();
+                return;
+            }
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (platilloSeleccionado == null) {
+                Platillo nuevoPlatillo = new Platillo(0, descripcion, precio, idMenu);
+                resultado = db.insertarPlatillo(nuevoPlatillo);
+            } else {
+                Platillo platilloActualizado = new Platillo(platilloSeleccionado.getId(), descripcion, precio, idMenu);
+                resultado = db.actualizarPlatillo(platilloActualizado);
+            }
+
+            if (resultado > 0) {
+                cargarTblPlatillos();
+                cargarCombosOrden();
+                limpiarPlatillo();
+                mostrarAlerta("Platillo guardado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (NumberFormatException e) {
+            mostrarAlerta("El precio debe ser un valor numérico válido", "Dato no válido", Alert.AlertType.WARNING);
+            txtPlatilloPrecio.requestFocus();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar el platillo: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void eliminarPlatillo() {
-        // TODO: eliminar el platillo seleccionado de menu_item
+        Platillo seleccionado = (platilloSeleccionado != null)
+                ? platilloSeleccionado
+                : tblPlatillos.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta("Seleccione un platillo de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarPlatillo(seleccionado.getId());
+
+            if (filasEliminadas > 0) {
+                cargarTblPlatillos();
+                cargarCombosOrden();
+                limpiarPlatillo();
+                mostrarAlerta("Platillo eliminado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar el platillo (puede estar en órdenes o recetas): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void limpiarPlatillo() {
-        // TODO: limpiar los campos del formulario de platillos
-    }
+        platilloSeleccionado = null;
+        txtPlatilloDescripcion.clear();
+        txtPlatilloPrecio.clear();
+        cbPlatilloMenu.setValue(null);
+        tblPlatillos.getSelectionModel().clearSelection();    }
 
-    @FXML
-    private void seleccionarPlatillo() {
-        // TODO: pasar los datos del platillo seleccionado al formulario
+    private void seleccionarPlatillo(Platillo platillo) {
+        platilloSeleccionado = platillo;
+
+        if (platillo == null) {
+            return;
+        }
+
+        txtPlatilloDescripcion.setText(platillo.getDescripcion() != null ? platillo.getDescripcion() : "");
+        txtPlatilloPrecio.setText(platillo.getPrecio() != null ? String.valueOf(platillo.getPrecio()) : "");
+        cbPlatilloMenu.setValue(platillo.getIdMenu());
     }
 
 
@@ -629,24 +1334,263 @@ public class RestaurantController {
         }
     }
 
+    private void cargarCombosIngredientes() {
+        ConexionDB db = new ConexionDB();
+        try {
+            cbIngredienteTipo.setItems(FXCollections.observableArrayList(db.getCodigosTiposIngredientes()));
+            cbRecetaPlatillo.setItems(FXCollections.observableArrayList(db.getIdsPlatillos()));
+            cbRecetaIngrediente.setItems(FXCollections.observableArrayList(db.getIdsIngredientes()));
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se pudieron cargar los catálogos de ingredientes y recetas", "Error al cargar datos", Alert.AlertType.ERROR);
+        }
+    }
+
     @FXML
     private void guardarIngrediente() {
-        // TODO: registrar un ingrediente en ingredients con su ingredient_type_code
+        try {
+            String nombre = txtIngredienteNombre.getText().trim();
+            String codigoTipo = cbIngredienteTipo.getValue();
+
+            if (nombre.isEmpty()) {
+                mostrarAlerta("Debe ingresar el nombre del ingrediente", "Dato requerido", Alert.AlertType.WARNING);
+                txtIngredienteNombre.requestFocus();
+                return;
+            }
+            if (codigoTipo == null || codigoTipo.isBlank()) {
+                mostrarAlerta("Debe seleccionar un tipo de ingrediente", "Dato requerido", Alert.AlertType.WARNING);
+                cbIngredienteTipo.requestFocus();
+                return;
+            }
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (ingredienteSeleccionado == null) {
+                Ingrediente nuevo = new Ingrediente(0, codigoTipo, nombre);
+                resultado = db.insertarIngrediente(nuevo);
+            } else {
+                Ingrediente actualizado = new Ingrediente(ingredienteSeleccionado.getId(), codigoTipo, nombre);
+                resultado = db.actualizarIngrediente(actualizado);
+            }
+
+            if (resultado > 0) {
+                cargarTblIngredientes();
+                cargarCombosIngredientes();
+                ingredienteSeleccionado = null;
+                txtIngredienteNombre.clear();
+                cbIngredienteTipo.setValue(null);
+                tblIngredientes.getSelectionModel().clearSelection();
+                mostrarAlerta("Ingrediente guardado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar el ingrediente: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
     private void eliminarIngrediente() {
-        // TODO: eliminar el ingrediente seleccionado de ingredients
+        Ingrediente seleccionado = (ingredienteSeleccionado != null)
+                ? ingredienteSeleccionado
+                : tblIngredientes.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta("Seleccione un ingrediente de la tabla para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarIngrediente(seleccionado.getId());
+
+            if (filasEliminadas > 0) {
+                cargarTblIngredientes();
+                cargarCombosIngredientes();
+                ingredienteSeleccionado = null;
+                txtIngredienteNombre.clear();
+                cbIngredienteTipo.setValue(null);
+                tblIngredientes.getSelectionModel().clearSelection();
+                mostrarAlerta("Ingrediente eliminado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar el ingrediente (puede estar en recetas): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
+    }
+
+    private void seleccionarIngrediente(Ingrediente ingrediente) {
+        ingredienteSeleccionado = ingrediente;
+
+        if (ingrediente == null) {
+            return;
+        }
+
+        txtIngredienteNombre.setText(ingrediente.getNombre() != null ? ingrediente.getNombre() : "");
+        cbIngredienteTipo.setValue(ingrediente.getCodigoTipo());    }
+
+    @FXML
+    private void guardarIngredienteTipo() {
+        try {
+            String codigo = txtIngredienteTipoCodigo.getText().trim();
+            String descripcion = txtIngredienteTipoDescripcion.getText().trim();
+
+            if (codigo.isEmpty()) {
+                mostrarAlerta("Debe ingresar el código del tipo de ingrediente", "Dato requerido", Alert.AlertType.WARNING);
+                txtIngredienteTipoCodigo.requestFocus();
+                return;
+            }
+            if (codigo.length() > 10) {
+                mostrarAlerta("El código no puede exceder 10 caracteres", "Dato no válido", Alert.AlertType.WARNING);
+                txtIngredienteTipoCodigo.requestFocus();
+                return;
+            }
+            if (descripcion.isEmpty()) {
+                mostrarAlerta("Debe ingresar la descripción del tipo de ingrediente", "Dato requerido", Alert.AlertType.WARNING);
+                txtIngredienteTipoDescripcion.requestFocus();
+                return;
+            }
+
+            ConexionDB db = new ConexionDB();
+            int resultado;
+
+            if (tipoIngredienteSeleccionado == null) {
+                TipoIngrediente nuevo = new TipoIngrediente(codigo, descripcion);
+                resultado = db.insertarTipoIngrediente(nuevo);
+            } else {
+                TipoIngrediente actualizado = new TipoIngrediente(tipoIngredienteSeleccionado.getCodigo(), descripcion);
+                resultado = db.actualizarTipoIngrediente(actualizado);
+            }
+
+            if (resultado > 0) {
+                cargarTblTipoIngredientes();
+                cargarCombosIngredientes();
+                tipoIngredienteSeleccionado = null;
+                txtIngredienteTipoCodigo.clear();
+                txtIngredienteTipoCodigo.setDisable(false);
+                txtIngredienteTipoDescripcion.clear();
+                tblIngredienteTipo.getSelectionModel().clearSelection();
+                mostrarAlerta("Tipo de ingrediente guardado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al guardar el tipo de ingrediente: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     @FXML
-    private void seleccionarIngrediente() {
-        // TODO: cargar el ingrediente seleccionado para editar o eliminar
+    private void eliminarIngredienteTipo() {
+        TipoIngrediente seleccionado = (tipoIngredienteSeleccionado != null)
+                ? tipoIngredienteSeleccionado
+                : tblIngredienteTipo.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta("Seleccione un tipo de ingrediente para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarTipoIngrediente(seleccionado.getCodigo());
+
+            if (filasEliminadas > 0) {
+                cargarTblTipoIngredientes();
+                cargarCombosIngredientes();
+                tipoIngredienteSeleccionado = null;
+                txtIngredienteTipoCodigo.clear();
+                txtIngredienteTipoCodigo.setDisable(false);
+                txtIngredienteTipoDescripcion.clear();
+                tblIngredienteTipo.getSelectionModel().clearSelection();
+                mostrarAlerta("Tipo de ingrediente eliminado correctamente", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("No se puede eliminar el tipo (puede tener ingredientes asociados): " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
+    }
+
+
+    @FXML
+    private void guardarReceta() {
+        try {
+            Integer idPlatillo = cbRecetaPlatillo.getValue();
+            Integer idIngrediente = cbRecetaIngrediente.getValue();
+            String cantidadTexto = txtRecetaCantidad.getText().trim();
+
+            if (idPlatillo == null) {
+                mostrarAlerta("Debe seleccionar un platillo", "Dato requerido", Alert.AlertType.WARNING);
+                cbRecetaPlatillo.requestFocus();
+                return;
+            }
+            if (idIngrediente == null) {
+                mostrarAlerta("Debe seleccionar un ingrediente", "Dato requerido", Alert.AlertType.WARNING);
+                cbRecetaIngrediente.requestFocus();
+                return;
+            }
+            if (cantidadTexto.isEmpty()) {
+                mostrarAlerta("Debe ingresar la cantidad", "Dato requerido", Alert.AlertType.WARNING);
+                txtRecetaCantidad.requestFocus();
+                return;
+            }
+
+            double cantidad = Double.parseDouble(cantidadTexto);
+            if (cantidad <= 0) { // CHECK (item_quantity > 0)
+                mostrarAlerta("La cantidad debe ser mayor a 0", "Dato no válido", Alert.AlertType.WARNING);
+                txtRecetaCantidad.requestFocus();
+                return;
+            }
+
+            Receta nuevaReceta = new Receta(0, idPlatillo, idIngrediente, cantidad);
+            ConexionDB db = new ConexionDB();
+            int filasInsertadas = db.insertarReceta(nuevaReceta);
+
+            if (filasInsertadas > 0) {
+                cargarTblRecetas();
+                cbRecetaPlatillo.setValue(null);
+                cbRecetaIngrediente.setValue(null);
+                txtRecetaCantidad.clear();
+                mostrarAlerta("Ingrediente agregado a la receta", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (NumberFormatException e) {
+            mostrarAlerta("La cantidad debe ser un valor numérico válido", "Dato no válido", Alert.AlertType.WARNING);
+            txtRecetaCantidad.requestFocus();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al agregar ingrediente a la receta: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
+    }
+
+    private void seleccionarTipoIngrediente(TipoIngrediente tipo) {
+        tipoIngredienteSeleccionado = tipo;
+
+        if (tipo == null) {
+            return;
+        }
+
+        txtIngredienteTipoCodigo.setText(tipo.getCodigo());
+        txtIngredienteTipoCodigo.setDisable(true);
+        txtIngredienteTipoDescripcion.setText(tipo.getDescripcion() != null ? tipo.getDescripcion() : "");
     }
 
     @FXML
-    private void agregarIngredientePlatillo() {
-        // TODO: relacionar platillo, ingrediente y cantidad (item_quantity) en menu_item_ingredient
+    private void eliminarReceta() {
+        Receta seleccionada = tblReceta.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            mostrarAlerta("Seleccione un registro de receta para eliminar", "Sin selección", Alert.AlertType.WARNING);
+            return;
+        }
+
+        try {
+            ConexionDB db = new ConexionDB();
+            int filasEliminadas = db.eliminarReceta(seleccionada.getId());
+            if (filasEliminadas > 0) {
+                cargarTblRecetas();
+                mostrarAlerta("Registro de receta eliminado", "Operación exitosa", Alert.AlertType.INFORMATION);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error al eliminar el registro de receta: " + e.getMessage(), "Error SQL", Alert.AlertType.ERROR);
+        }
     }
 
     private void cargarTodosDatos(){
@@ -660,6 +1604,12 @@ public class RestaurantController {
         cargarTblIngredientes();
         cargarTblTipoIngredientes();
         cargarTblRecetas();
+
+        cargarCombosOrden();
+        cargarCombosReservacion();
+        cargarCombosStaff();
+        cargarCombosMenu();
+        cargarCombosIngredientes();
     }
 
     private void mostrarAlerta(String mensaje, String titulo, Alert.AlertType tipo) {

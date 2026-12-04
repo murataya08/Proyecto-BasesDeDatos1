@@ -5,8 +5,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -19,7 +19,7 @@ public class LoginController {
     @FXML
     private TextField usuarioTextfield;
     @FXML
-    private TextField passwordTextfield;
+    private PasswordField passwordPasswordfield;
 
     @FXML
     private Label welcomeText;
@@ -27,15 +27,15 @@ public class LoginController {
     @FXML
     public void initialize(){
         usuarioTextfield.requestFocus();
-        usuarioTextfield.setOnAction(e -> passwordTextfield.requestFocus());
-        passwordTextfield.setOnAction(e -> ingresar());
+        usuarioTextfield.setOnAction(e -> passwordPasswordfield.requestFocus());
+        passwordPasswordfield.setOnAction(event -> ingresar());
     }
     @FXML
     public void ingresar() {
         String usuario = usuarioTextfield.getText() == null
                 ? "" : usuarioTextfield.getText().trim();
-        String password = passwordTextfield.getText() == null
-                ? "" : passwordTextfield.getText();
+        String password = passwordPasswordfield.getText() == null
+                ? "" : passwordPasswordfield.getText();
 
         if (usuario.isEmpty()) {
             mostrarAlerta("Datos incompletos", "Error", Alert.AlertType.ERROR);
@@ -44,7 +44,7 @@ public class LoginController {
         }
         if (password.isEmpty()) {
             mostrarAlerta("Datos incompletos", "Error", Alert.AlertType.ERROR);
-            passwordTextfield.requestFocus();
+            passwordPasswordfield.requestFocus();
             return;
         }
 
